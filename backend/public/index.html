@@ -420,7 +420,7 @@
           <div id="dashboardKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"></div>
 
           <div id="dashboardBlocksContainer" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div data-dash-block-id="dash-funnel-chart" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-funnel-chart')" ondragover="event.preventDefault()" ondrop="handleDashBlockDrop(event, 'dash-funnel-chart')" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs transition-all">
+            <div data-dash-block-id="dash-funnel-chart" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-funnel-chart')" ondragover="handleDashboardDragOver(event)" ondragleave="handleDashboardDragLeave(event)" ondrop="handleDashBlockDrop(event, 'dash-funnel-chart')" ondragend="handleDashboardDragEnd(event)" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs transition-all">
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
                   <span class="drag-grip-badge p-1 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Drag block to reorder" data-icon="grip" data-icon-class="w-4 h-4"></span>
@@ -436,7 +436,7 @@
               </div>
             </div>
 
-            <div data-dash-block-id="dash-lead-chart" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-lead-chart')" ondragover="event.preventDefault()" ondrop="handleDashBlockDrop(event, 'dash-lead-chart')" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs transition-all">
+            <div data-dash-block-id="dash-lead-chart" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-lead-chart')" ondragover="handleDashboardDragOver(event)" ondragleave="handleDashboardDragLeave(event)" ondrop="handleDashBlockDrop(event, 'dash-lead-chart')" ondragend="handleDashboardDragEnd(event)" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs transition-all">
               <div class="mb-4 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span class="drag-grip-badge p-1 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Drag block to reorder" data-icon="grip" data-icon-class="w-4 h-4"></span>
@@ -451,7 +451,7 @@
               </div>
             </div>
 
-            <div data-dash-block-id="dash-ai-banner" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-ai-banner')" ondragover="event.preventDefault()" ondrop="handleDashBlockDrop(event, 'dash-ai-banner')" class="lg:col-span-12 bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-white rounded-2xl p-4 sm:p-5 border border-slate-700/70 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
+            <div data-dash-block-id="dash-ai-banner" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-ai-banner')" ondragover="handleDashboardDragOver(event)" ondragleave="handleDashboardDragLeave(event)" ondrop="handleDashBlockDrop(event, 'dash-ai-banner')" ondragend="handleDashboardDragEnd(event)" class="lg:col-span-12 bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-white rounded-2xl p-4 sm:p-5 border border-slate-700/70 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
               <div class="flex items-start sm:items-center gap-3.5">
                 <span class="drag-grip-badge p-1.5 rounded-lg text-slate-400 hover:text-teal-300 bg-white/5 shrink-0" title="Drag block to reorder" data-icon="grip" data-icon-class="w-4 h-4"></span>
                 <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center text-teal-300 shrink-0" data-icon="sparkles" data-icon-class="w-5 h-5"></div>
@@ -467,7 +467,7 @@
               </div>
             </div>
 
-            <div data-dash-block-id="dash-spaces-table" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-spaces-table')" ondragover="event.preventDefault()" ondrop="handleDashBlockDrop(event, 'dash-spaces-table')" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-all">
+            <div data-dash-block-id="dash-spaces-table" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-spaces-table')" ondragover="handleDashboardDragOver(event)" ondragleave="handleDashboardDragLeave(event)" ondrop="handleDashBlockDrop(event, 'dash-spaces-table')" ondragend="handleDashboardDragEnd(event)" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-all">
               <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span class="drag-grip-badge p-1 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Drag block to reorder" data-icon="grip" data-icon-class="w-4 h-4"></span>
@@ -493,7 +493,7 @@
               </div>
             </div>
 
-            <div data-dash-block-id="dash-sla-reminders" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-sla-reminders')" ondragover="event.preventDefault()" ondrop="handleDashBlockDrop(event, 'dash-sla-reminders')" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col transition-all">
+            <div data-dash-block-id="dash-sla-reminders" draggable="true" ondragstart="handleDashBlockDragStart(event, 'dash-sla-reminders')" ondragover="handleDashboardDragOver(event)" ondragleave="handleDashboardDragLeave(event)" ondrop="handleDashBlockDrop(event, 'dash-sla-reminders')" ondragend="handleDashboardDragEnd(event)" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col transition-all">
               <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span class="drag-grip-badge p-1 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Drag block to reorder" data-icon="grip" data-icon-class="w-4 h-4"></span>
@@ -1132,7 +1132,7 @@
                 <div ondragover="event.preventDefault(); this.classList.add('drag-over')"
                      ondragleave="this.classList.remove('drag-over')"
                      ondrop="handleFormCanvasDrop(event)"
-                     class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                     class="fb-form-canvas w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                   <div id="fbFormCanvasDropzone" class="flex flex-wrap gap-3 min-h-[180px]"></div>
                   <div class="pt-2">
                     <button type="button" id="fbPreviewSubmitBtn" onclick="selectFormSubmitButtonInspector()" style="background-color:#ea580c" class="px-5 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer">Submit</button>
@@ -3563,7 +3563,7 @@
       const kpiGrid = document.getElementById('dashboardKpiGrid');
       if (kpiGrid) {
         kpiGrid.innerHTML = kpis.map(k => `
-          <div data-kpi-id="${k.id}" draggable="true" ondragstart="draggedDashKpiId='${k.id}'" ondragover="event.preventDefault()" ondrop="handleDashKpiDrop(event, '${k.id}')" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between gap-2.5 transition-all">
+          <div data-kpi-id="${k.id}" draggable="true" ondragstart="handleDashKpiDragStart(event, '${k.id}')" ondragover="handleDashboardDragOver(event)" ondragleave="handleDashboardDragLeave(event)" ondrop="handleDashKpiDrop(event, '${k.id}')" ondragend="handleDashboardDragEnd(event)" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between gap-2.5 transition-all">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-11 h-11 rounded-xl ${k.bg} ${k.color} flex items-center justify-center shrink-0">
                 ${getIcon(k.icon, 'w-5 h-5')}
@@ -3742,38 +3742,87 @@
       }
     }
 
-    function handleDashKpiDrop(e, targetId) {
+    function handleDashKpiDragStart(e, kpiId) {
+      draggedDashKpiId = kpiId;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', `dashboard-kpi:${kpiId}`);
+      e.currentTarget.classList.add('widget-block-dragging');
+    }
+
+    function handleDashboardDragOver(e) {
       e.preventDefault();
-      if (!draggedDashKpiId || draggedDashKpiId === targetId) return;
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('widget-block-drop-target');
+    }
+
+    function handleDashboardDragLeave(e) {
+      e.currentTarget.classList.remove('widget-block-drop-target');
+    }
+
+    function handleDashboardDragEnd(e) {
+      e.currentTarget.classList.remove('widget-block-dragging');
+      document.querySelectorAll('.widget-block-drop-target').forEach(el => el.classList.remove('widget-block-drop-target'));
+      draggedDashKpiId = null;
+      draggedDashBlockId = null;
+    }
+
+    async function handleDashKpiDrop(e, targetId) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.classList.remove('widget-block-drop-target');
+      const payload = e.dataTransfer?.getData('text/plain') || '';
+      const sourceId = payload.startsWith('dashboard-kpi:')
+        ? payload.slice('dashboard-kpi:'.length)
+        : draggedDashKpiId;
+      if (!sourceId || sourceId === targetId) return;
       const grid = document.getElementById('dashboardKpiGrid');
+      if (!grid) return;
       const items = [...grid.querySelectorAll('[data-kpi-id]')];
-      const srcEl = items.find(el => el.dataset.kpiId === draggedDashKpiId);
+      const srcEl = items.find(el => el.dataset.kpiId === sourceId);
       const tgtEl = items.find(el => el.dataset.kpiId === targetId);
       if (srcEl && tgtEl) {
-        grid.insertBefore(srcEl, tgtEl);
+        const sourceIndex = items.indexOf(srcEl);
+        const targetIndex = items.indexOf(tgtEl);
+        [items[sourceIndex], items[targetIndex]] = [items[targetIndex], items[sourceIndex]];
+        items.forEach(item => grid.appendChild(item));
         appState.layoutOrders = appState.layoutOrders || {};
         appState.layoutOrders.dashboardKpis = [...grid.querySelectorAll('[data-kpi-id]')].map(el => el.dataset.kpiId);
         saveState();
+        if (appState.auth?.token) await executeWorkspaceMongoPut('Updated dashboard layout');
       }
       draggedDashKpiId = null;
     }
 
     function handleDashBlockDragStart(e, blockId) {
       draggedDashBlockId = blockId;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', `dashboard-block:${blockId}`);
+      e.currentTarget.classList.add('widget-block-dragging');
     }
 
-    function handleDashBlockDrop(e, targetBlockId) {
+    async function handleDashBlockDrop(e, targetBlockId) {
       e.preventDefault();
-      if (!draggedDashBlockId || draggedDashBlockId === targetBlockId) return;
+      e.stopPropagation();
+      e.currentTarget.classList.remove('widget-block-drop-target');
+      const payload = e.dataTransfer?.getData('text/plain') || '';
+      const sourceId = payload.startsWith('dashboard-block:')
+        ? payload.slice('dashboard-block:'.length)
+        : draggedDashBlockId;
+      if (!sourceId || sourceId === targetBlockId) return;
       const container = document.getElementById('dashboardBlocksContainer');
+      if (!container) return;
       const items = [...container.querySelectorAll(':scope > [data-dash-block-id]')];
-      const srcEl = items.find(el => el.dataset.dashBlockId === draggedDashBlockId);
+      const srcEl = items.find(el => el.dataset.dashBlockId === sourceId);
       const tgtEl = items.find(el => el.dataset.dashBlockId === targetBlockId);
       if (srcEl && tgtEl) {
-        container.insertBefore(srcEl, tgtEl);
+        const sourceIndex = items.indexOf(srcEl);
+        const targetIndex = items.indexOf(tgtEl);
+        [items[sourceIndex], items[targetIndex]] = [items[targetIndex], items[sourceIndex]];
+        items.forEach(item => container.appendChild(item));
         appState.layoutOrders = appState.layoutOrders || {};
         appState.layoutOrders.dashboardMain = [...container.querySelectorAll(':scope > [data-dash-block-id]')].map(el => el.dataset.dashBlockId);
         saveState();
+        if (appState.auth?.token) await executeWorkspaceMongoPut('Updated dashboard layout');
       }
       draggedDashBlockId = null;
     }
@@ -4966,6 +5015,7 @@
     }
 
     let draggedPaletteProp = null;
+    let draggedFormFieldIdx = null;
     function renderFormBuilderPalette() {
       const q = (document.getElementById('fbPropSearchInput')?.value || '').toLowerCase();
       const props = getAllContactPropertiesForForm().filter(p => !q || p.label.toLowerCase().includes(q) || p.key.toLowerCase().includes(q));
@@ -4974,7 +5024,7 @@
       box.innerHTML = props.map(p => {
         const added = draftFormFields.some(f => f.key === p.key);
         return `
-          <div draggable="true" ondragstart="draggedPaletteProp=${JSON.stringify(p).replace(/"/g, '&quot;')}" onclick="addFieldToDraftForm('${p.key}', '${p.label.replace(/'/g, "\\'")}', '${p.fieldType}')" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-500 flex items-center justify-between text-xs cursor-pointer">
+          <div draggable="true" ondragstart="handlePalettePropDragStart(event, '${p.key}')" ondragend="handleFormDragEnd(event)" onclick="addFieldToDraftForm('${p.key}', '${p.label.replace(/'/g, "\\'")}', '${p.fieldType}')" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-500 flex items-center justify-between text-xs cursor-pointer">
             <div><p class="font-bold">${p.label}</p><p class="text-[10px] font-mono text-slate-400">${p.key}</p></div>
             <span class="text-[11px] font-bold ${added ? 'text-emerald-600' : 'text-teal-600'}">${added ? '✓ Added' : '+ Add'}</span>
           </div>
@@ -4982,17 +5032,69 @@
       }).join('');
     }
 
-    function addFieldToDraftForm(key, label, fieldType = 'text') {
+    function handlePalettePropDragStart(e, propKey) {
+      draggedPaletteProp = getAllContactPropertiesForForm().find(p => p.key === propKey) || null;
+      draggedFormFieldIdx = null;
+      if (!draggedPaletteProp) return;
+      e.dataTransfer.effectAllowed = 'copy';
+      e.dataTransfer.setData('text/plain', `form-property:${propKey}`);
+    }
+
+    function handleFormFieldDragStart(e, fieldIdx) {
+      draggedFormFieldIdx = fieldIdx;
+      draggedPaletteProp = null;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', `form-field:${fieldIdx}`);
+      e.currentTarget.classList.add('widget-block-dragging');
+    }
+
+    function handleFormFieldDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = draggedPaletteProp ? 'copy' : 'move';
+      e.currentTarget.classList.add('widget-block-drop-target');
+    }
+
+    function handleFormDragEnd(e) {
+      e.currentTarget.classList.remove('widget-block-dragging', 'widget-block-drop-target');
+      document.querySelectorAll('.widget-block-drop-target').forEach(el => el.classList.remove('widget-block-drop-target'));
+      document.querySelector('.fb-form-canvas')?.classList.remove('drag-over');
+      draggedPaletteProp = null;
+      draggedFormFieldIdx = null;
+    }
+
+    function addFieldToDraftForm(key, label, fieldType = 'text', insertIndex = null) {
       if (draftFormFields.some(f => f.key === key)) return;
-      draftFormFields.push({ key, label, placeholder: label, fieldType, width: 'full', required: key === 'email' || key === 'name' });
-      selectedFbFieldIdx = draftFormFields.length - 1;
+      const newField = { key, label, placeholder: label, fieldType, width: 'full', required: key === 'email' || key === 'name' };
+      const index = Number.isInteger(insertIndex) ? Math.max(0, Math.min(insertIndex, draftFormFields.length)) : draftFormFields.length;
+      draftFormFields.splice(index, 0, newField);
+      selectedFbFieldIdx = index;
       renderFormBuilderPalette(); renderFormBuilderCanvas(); renderFormBuilderInspector();
     }
 
-    function handleFormCanvasDrop(e) {
-      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+    function handleFormCanvasDrop(e, targetIndex = null) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.classList.remove('drag-over');
+      if (draggedFormFieldIdx !== null) {
+        const sourceIndex = draggedFormFieldIdx;
+        if (sourceIndex >= 0 && sourceIndex < draftFormFields.length) {
+          if (Number.isInteger(targetIndex) && targetIndex >= 0 && targetIndex < draftFormFields.length) {
+            [draftFormFields[sourceIndex], draftFormFields[targetIndex]] = [draftFormFields[targetIndex], draftFormFields[sourceIndex]];
+            selectedFbFieldIdx = targetIndex;
+          } else {
+            const [field] = draftFormFields.splice(sourceIndex, 1);
+            draftFormFields.push(field);
+            selectedFbFieldIdx = draftFormFields.length - 1;
+          }
+          renderFormBuilderCanvas();
+          renderFormBuilderInspector();
+        }
+        draggedFormFieldIdx = null;
+        return;
+      }
       if (draggedPaletteProp) {
-        addFieldToDraftForm(draggedPaletteProp.key, draggedPaletteProp.label, draggedPaletteProp.fieldType);
+        addFieldToDraftForm(draggedPaletteProp.key, draggedPaletteProp.label, draggedPaletteProp.fieldType, targetIndex);
         draggedPaletteProp = null;
       }
     }
@@ -5017,9 +5119,9 @@
       const box = document.getElementById('fbFormCanvasDropzone');
       if (!box) return;
       box.innerHTML = draftFormFields.map((f, idx) => `
-        <div onclick="selectedFbFieldIdx=${idx}; renderFormBuilderCanvas(); renderFormBuilderInspector()" style="flex: 1 1 ${f.width === 'half' ? 'calc(50% - 6px)' : '100%'}; min-width: 180px;" class="p-3 rounded-xl border ${selectedFbFieldIdx === idx ? 'border-teal-500 bg-teal-50/30 dark:bg-teal-950/20' : 'border-slate-200 dark:border-slate-800'} space-y-1.5 cursor-pointer">
+        <div draggable="true" ondragstart="handleFormFieldDragStart(event, ${idx})" ondragover="handleFormFieldDragOver(event)" ondragleave="handleDashboardDragLeave(event)" ondrop="handleFormCanvasDrop(event, ${idx})" ondragend="handleFormDragEnd(event)" onclick="selectedFbFieldIdx=${idx}; renderFormBuilderCanvas(); renderFormBuilderInspector()" style="flex: ${f.width === 'half' ? '0 0 calc(50% - 6px)' : '1 1 100%'}; min-width: 180px;" class="p-3 rounded-xl border ${selectedFbFieldIdx === idx ? 'border-teal-500 bg-teal-50/30 dark:bg-teal-950/20' : 'border-slate-200 dark:border-slate-800'} space-y-1.5 cursor-move">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold">${f.label}${f.required ? ' *' : ''}</span>
+            <span class="font-bold inline-flex items-center gap-1.5">${getIcon('grip', 'w-3 h-3 text-slate-400')}${f.label}${f.required ? ' *' : ''}</span>
             <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
               <button type="button" onclick="draftFormFields[${idx}].width = draftFormFields[${idx}].width === 'half' ? 'full' : 'half'; renderFormBuilderCanvas(); renderFormBuilderInspector()" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold cursor-pointer">${f.width === 'half' ? '2-Col' : '1-Col'}</button>
               <button type="button" onclick="draftFormFields.splice(${idx}, 1); renderFormBuilderPalette(); renderFormBuilderCanvas(); renderFormBuilderInspector()" class="text-rose-500 font-bold cursor-pointer">×</button>
@@ -5075,7 +5177,7 @@
       if (!form) return;
       const base = (appState.auth?.apiBase || 'http://localhost:5001/api').replace(/\/+$/, '');
       const fieldsHtml = (form.fields || []).map(f => {
-        const flexStyle = f.width === 'half' ? 'flex:1 1 calc(50% - 6px);min-width:180px;' : 'flex:1 1 100%;';
+        const flexStyle = f.width === 'half' ? 'flex:0 0 calc(50% - 6px);min-width:180px;' : 'flex:1 1 100%;';
         const reqAttr = f.required ? 'required' : '';
         const inputEl = f.fieldType === 'textarea'
           ? `<textarea name="${f.key}" placeholder="${f.placeholder || ''}" ${reqAttr} style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;"></textarea>`
@@ -5586,15 +5688,49 @@ document.getElementById('nf-form-${form.id}').addEventListener('submit', async f
       const active = all.filter(p => p.showInForm !== false);
       document.getElementById('popupFormAvailableList').innerHTML = avail.length === 0
         ? `<p class="text-slate-400 text-center py-4">Click "+ New Property" above to create fields.</p>`
-        : avail.map(p => `<div draggable="true" ondragstart="draggedPopupPropId='${p.id}'" onclick="togglePopupFormProp('${p.id}', true)" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex justify-between cursor-pointer"><span><strong>${p.label}</strong></span><span class="text-teal-600 font-bold">+ Add</span></div>`).join('');
+        : avail.map(p => `<div draggable="true" ondragstart="handlePopupPropDragStart(event, '${p.id}')" ondragend="handlePopupPropDragEnd(event)" onclick="togglePopupFormProp('${p.id}', true)" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex justify-between cursor-pointer"><span><strong>${p.label}</strong></span><span class="text-teal-600 font-bold">+ Add</span></div>`).join('');
       document.getElementById('popupFormActiveList').innerHTML = active.length === 0
         ? `<p class="text-slate-400 text-center py-6">Drag properties here to display them in the create popup.</p>`
-        : active.map(p => `<div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between"><span><strong>${p.label}</strong> <span class="text-[10px] font-mono text-slate-400">(${p.key})</span></span><div class="flex items-center gap-2"><label class="inline-flex items-center gap-1 text-[10px]"><input type="checkbox" ${p.required ? 'checked' : ''} onchange="setPopupFormPropReq('${p.id}', this.checked)" /> Req</label><button type="button" onclick="togglePopupFormProp('${p.id}', false)" class="text-rose-500 font-bold cursor-pointer">×</button></div></div>`).join('');
+        : active.map(p => `<div draggable="true" ondragstart="handlePopupPropDragStart(event, '${p.id}')" ondragover="handleDashboardDragOver(event)" ondragleave="handleDashboardDragLeave(event)" ondrop="handlePopupFormDropAdd(event, '${p.id}')" ondragend="handlePopupPropDragEnd(event)" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between cursor-move"><span class="inline-flex items-center gap-1.5">${getIcon('grip', 'w-3 h-3 text-slate-400')}<strong>${p.label}</strong> <span class="text-[10px] font-mono text-slate-400">(${p.key})</span></span><div class="flex items-center gap-2"><label class="inline-flex items-center gap-1 text-[10px]"><input type="checkbox" ${p.required ? 'checked' : ''} onchange="setPopupFormPropReq('${p.id}', this.checked)" /> Req</label><button type="button" onclick="togglePopupFormProp('${p.id}', false)" class="text-rose-500 font-bold cursor-pointer">×</button></div></div>`).join('');
     }
 
-    function handlePopupFormDropAdd(e) {
-      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
-      if (draggedPopupPropId) { togglePopupFormProp(draggedPopupPropId, true); draggedPopupPropId = null; }
+    function handlePopupPropDragStart(e, propId) {
+      draggedPopupPropId = propId;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', `popup-property:${propId}`);
+      e.currentTarget.classList.add('widget-block-dragging');
+    }
+
+    function handlePopupPropDragEnd(e) {
+      e.currentTarget.classList.remove('widget-block-dragging', 'widget-block-drop-target');
+      document.querySelectorAll('.widget-block-drop-target').forEach(el => el.classList.remove('widget-block-drop-target'));
+      document.getElementById('popupFormActiveList')?.parentElement.classList.remove('drag-over');
+      draggedPopupPropId = null;
+    }
+
+    function handlePopupFormDropAdd(e, targetPropId = null) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.classList.remove('drag-over', 'widget-block-drop-target');
+      const payload = e.dataTransfer?.getData('text/plain') || '';
+      const propId = payload.startsWith('popup-property:') ? payload.slice('popup-property:'.length) : draggedPopupPropId;
+      if (!propId) return;
+
+      const properties = appState.propertySchemas?.[activeEditFormPopupObj] || [];
+      const source = properties.find(p => p.id === propId);
+      if (!source) return;
+
+      if (targetPropId && targetPropId !== propId) {
+        const target = properties.find(p => p.id === targetPropId);
+        if (target) {
+          const sourceIndex = properties.indexOf(source);
+          const targetIndex = properties.indexOf(target);
+          [properties[sourceIndex], properties[targetIndex]] = [properties[targetIndex], properties[sourceIndex]];
+        }
+      }
+      source.showInForm = true;
+      draggedPopupPropId = null;
+      renderEditFormPopupLists();
     }
     function togglePopupFormProp(propId, visible) {
       const p = (appState.propertySchemas?.[activeEditFormPopupObj] || []).find(x => x.id === propId);
