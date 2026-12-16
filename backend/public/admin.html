@@ -722,10 +722,6 @@
           </div>
           <input type="password" id="adminLockPwd" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Backend API Base URL</label>
-          <input type="text" id="adminApiUrlInput" value="http://localhost:5001/api" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-600 dark:text-slate-300" />
-        </div>
         <button type="submit" id="btnAdminAuthSubmit" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-md cursor-pointer">Sign In &amp; Connect MongoDB</button>
       </form>
     </div>
@@ -789,17 +785,13 @@
     let apiConnected = false;
 
     function getApiBase() {
-      const custom = document.getElementById('adminApiUrlInput')?.value?.trim();
-      if (custom) {
-        adminState.apiBase = custom.replace(/\/+$/, '');
-        return adminState.apiBase;
-      }
-      if (adminState.apiBase) return adminState.apiBase;
       const origin = window.location.origin;
       if (origin && origin.startsWith('http') && !origin.includes('localhost:3000')) {
-        return origin + '/api';
+        adminState.apiBase = `${origin}/api`;
+      } else if (!adminState.apiBase) {
+        adminState.apiBase = 'http://localhost:5001/api';
       }
-      return 'http://localhost:5001/api';
+      return adminState.apiBase.replace(/\/+$/, '');
     }
 
     async function apiFetch(endpoint, options = {}) {
@@ -2137,9 +2129,6 @@
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       document.getElementById('currentDateLabel').textContent = new Date().toLocaleDateString('en-US', options);
       loadAdminState();
-      if (adminState.apiBase && document.getElementById('adminApiUrlInput')) {
-        document.getElementById('adminApiUrlInput').value = adminState.apiBase;
-      }
       if (adminState.adminUser) {
         document.getElementById('headerAdminName').textContent = adminState.adminUser.name;
         document.getElementById('headerAdminAvatar').textContent = getInitials(adminState.adminUser.name);

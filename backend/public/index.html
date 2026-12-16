@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexusFlow — Enterprise CRM, Orders, Companies & Project Spaces</title>
+  <script>
+    try {
+      const savedState = JSON.parse(localStorage.getItem('nexusflow_jira_spaces_v2') || 'null');
+      if (!savedState?.auth?.token) window.location.replace('login.html');
+    } catch (error) {
+      window.location.replace('login.html');
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2666,6 +2674,13 @@
       const base = (appState.auth.apiBase || 'http://localhost:5001/api').replace(/\/+$/, '');
       try {
         const res = await fetch(`${base}/workspace`, { headers: { Authorization: `Bearer ${appState.auth.token}` } });
+        if (res.status === 401 || res.status === 403) {
+          appState.auth.loggedIn = false;
+          appState.auth.token = null;
+          saveState();
+          window.location.replace('login.html');
+          return;
+        }
         if (!res.ok) return;
         const data = await res.json();
         if (Array.isArray(data.spaces) && data.spaces.length) appState.spaces = data.spaces;
@@ -6570,6 +6585,10 @@ document.getElementById('nf-form-${form.id}').addEventListener('submit', async f
       hydrateStaticIcons();
       document.getElementById('currentDateLabel').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
       loadState();
+      if (!appState.auth?.token) {
+        window.location.replace('login.html');
+        return;
+      }
       applySidebarCollapsedState();
       refreshAllUI();
       switchTab('dashboard');
