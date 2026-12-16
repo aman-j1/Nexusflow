@@ -58,7 +58,7 @@ app.get('/api/health', (req, res) => {
 
 app.listen(PORT, () => {
     console.log(`🚀 NexusFlow CRM Server running at http://localhost:${PORT}`);
-    console.log(`   • Main CRM App:  http://localhost:${PORT}/index.html`);
+    console.log(`   • Main CRM App:  http://localhost:${PORT}/`);
     console.log(`   • Admin Console: http://localhost:${PORT}/admin.html`);
     console.log(`   • Swagger Docs:  http://localhost:${PORT}/api-docs`);
 }); 
