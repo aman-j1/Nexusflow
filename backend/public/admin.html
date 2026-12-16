@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusFlow Admin — Super Admin Control Dashboard</title>
+  <!-- Alexandria Google Font -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap');
+  </style>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Revenue & User Growth Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Alexandria', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      font-family: 'Alexandria', system-ui, -apple-system, sans-serif !important;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(13, 148, 136, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-teal-500 selection:text-white">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="mobileOverlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Admin Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 flex items-center justify-between px-5 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchAdminView('overview')">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 via-teal-700 to-emerald-600 flex items-center justify-center text-white shadow-md" data-icon="shield" data-icon-class="w-5 h-5"></div>
+            <div>
+              <h1 class="font-bold text-base tracking-tight text-slate-900 dark:text-white leading-none">NexusAdmin</h1>
+              <span class="text-[11px] font-medium text-teal-600 dark:text-teal-400">Super Admin Console</span>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" data-icon="x" data-icon-class="w-4 h-4"></button>
+        </div>
+
+        <!-- Admin Navigation -->
+        <nav class="p-3 space-y-1 mt-2">
+          <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Command Center</p>
+
+          <button onclick="switchAdminView('overview')" data-nav="overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+            <span data-icon="pie-chart" data-icon-class="w-4 h-4 shrink-0"></span>
+            <span>Executive Overview</span>
+          </button>
+
+          <button onclick="switchAdminView('users')" data-nav="users" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+            <span data-icon="users" data-icon-class="w-4 h-4 shrink-0"></span>
+            <span>User Management</span>
+            <span id="navUsersBadge" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 font-bold">0</span>
+          </button>
+
+          <button onclick="switchAdminView('payments')" data-nav="payments" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+            <span data-icon="credit-card" data-icon-class="w-4 h-4 shrink-0"></span>
+            <span>Payments &amp; Billing</span>
+            <span id="navPendingBadge" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 font-bold">0</span>
+          </button>
+
+          <button onclick="switchAdminView('activity')" data-nav="activity" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+            <span data-icon="activity" data-icon-class="w-4 h-4 shrink-0"></span>
+            <span>User Activity Logs</span>
+          </button>
+
+          <button onclick="switchAdminView('roles')" data-nav="roles" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+            <span data-icon="key" data-icon-class="w-4 h-4 shrink-0"></span>
+            <span>Roles &amp; Permissions</span>
+          </button>
+
+          <button onclick="switchAdminView('tickets')" data-nav="tickets" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+            <span data-icon="life-buoy" data-icon-class="w-4 h-4 shrink-0"></span>
+            <span>Support Tickets</span>
+            <span id="navTicketsBadge" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 font-bold">0</span>
+          </button>
+
+          <button onclick="switchAdminView('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer">
+            <span data-icon="settings" data-icon-class="w-4 h-4 shrink-0"></span>
+            <span>System &amp; Security</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Admin Backup Controls -->
+      <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportAdminJSON()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            <span data-icon="download" data-icon-class="w-3.5 h-3.5"></span> Export
+          </button>
+          <button onclick="resetDemoAdminData()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            <span data-icon="rotate-ccw" data-icon-class="w-3.5 h-3.5"></span> Reset Demo
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Top Header -->
+      <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" data-icon="menu" data-icon-class="w-5 h-5"></button>
+          <div class="min-w-0">
+            <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">Executive Admin Overview</h2>
+            <p id="currentDateLabel" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block"></p>
+          </div>
+        </div>
+
+        <!-- Right Quick Action Bar -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <!-- Backend Connection Badge -->
+          <span id="dbConnectionBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+            <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="dbStatusText">Checking API...</span>
+          </span>
+
+          <button onclick="openUserModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+            <span data-icon="user-plus" data-icon-class="w-4 h-4"></span>
+            <span>+ Add User</span>
+          </button>
+
+          <button onclick="openPaymentModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+            <span data-icon="indian-rupee" data-icon-class="w-3.5 h-3.5"></span>
+            <span>+ Record Payment</span>
+          </button>
+
+          <button onclick="toggleTheme()" title="Toggle Dark/Light Theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+            <span id="themeIconWrap" data-icon="moon" data-icon-class="w-4 h-4"></span>
+          </button>
+
+          <!-- Admin Profile Pill -->
+          <div class="relative">
+            <button onclick="toggleAdminMenu()" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer">
+              <div id="headerAdminAvatar" class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-teal-600 text-white font-bold text-xs flex items-center justify-center">SA</div>
+              <div class="hidden md:block text-left">
+                <p id="headerAdminName" class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight">Super Admin</p>
+                <p class="text-[10px] text-teal-600 dark:text-teal-400 font-semibold leading-tight">Root Access</p>
+              </div>
+              <span class="text-slate-400" data-icon="chevron-down" data-icon-class="w-3.5 h-3.5"></span>
+            </button>
+
+            <div id="adminProfileMenu" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden z-50">
+              <div class="p-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
+                <p id="menuAdminName" class="text-xs font-bold text-slate-900 dark:text-white">Super Admin</p>
+                <p id="menuAdminEmail" class="text-[11px] text-slate-400 truncate">admin@nexusflow.io</p>
+              </div>
+              <div class="p-1.5 space-y-0.5 text-xs">
+                <button onclick="toggleAdminMenu(); switchAdminView('settings')" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium cursor-pointer">
+                  <span data-icon="settings" data-icon-class="w-3.5 h-3.5"></span> System Settings
+                </button>
+                <button onclick="toggleAdminMenu(); lockAdminSession()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 font-semibold cursor-pointer">
+                  <span data-icon="log-out" data-icon-class="w-3.5 h-3.5"></span> Lock / Logout
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Main Content -->
+      <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+        <!-- ==================== VIEW 1: EXECUTIVE OVERVIEW ==================== -->
+        <section id="view-overview" class="admin-view space-y-6">
+          <!-- KPI Summary Cards -->
+          <div id="overviewKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"></div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Monthly Subscription &amp; Payment Revenue (₹)</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Collected vs. Pending billing across plans</p>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-semibold">INR (₹)</span>
+              </div>
+              <div class="h-64 relative">
+                <canvas id="revenueChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Users by Subscription Plan</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Active seat distribution</p>
+              </div>
+              <div class="h-64 relative flex items-center justify-center">
+                <canvas id="planDistributionChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Recent Payments + Live Activity Feed -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Recent Transactions</h3>
+                <button onclick="switchAdminView('payments')" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer">View All →</button>
+              </div>
+              <div id="overviewRecentPayments" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Latest User Activities</h3>
+                <button onclick="switchAdminView('activity')" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer">Full Audit Log →</button>
+              </div>
+              <div id="overviewRecentActivity" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: USER MANAGEMENT ==================== -->
+        <section id="view-users" class="admin-view hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative w-full sm:w-64">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" data-icon="search" data-icon-class="w-3.5 h-3.5"></span>
+                <input type="text" id="userSearchInput" oninput="renderUsersTable()" placeholder="Search name, email, department..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <select id="userRoleFilter" onchange="renderUsersTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                <option value="ALL">All Roles</option>
+                <option value="Super Admin">Super Admin</option>
+                <option value="Admin">Admin</option>
+                <option value="Manager">Manager</option>
+                <option value="Member">Member</option>
+                <option value="Viewer">Viewer</option>
+              </select>
+              <select id="userStatusFilter" onchange="renderUsersTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                <option value="ALL">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Invited">Invited</option>
+                <option value="Suspended">Suspended</option>
+              </select>
+            </div>
+            <button onclick="openUserModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 self-end lg:self-auto">
+              <span data-icon="user-plus" data-icon-class="w-3.5 h-3.5"></span> Add New User
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3.5 px-4">User</th>
+                    <th class="py-3.5 px-4">Role</th>
+                    <th class="py-3.5 px-4">Plan &amp; Property Quota</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4">Credentials</th>
+                    <th class="py-3.5 px-4">2FA</th>
+                    <th class="py-3.5 px-4">Last Login</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: PAYMENTS & BILLING ==================== -->
+        <section id="view-payments" class="admin-view hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative w-full sm:w-64">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" data-icon="search" data-icon-class="w-3.5 h-3.5"></span>
+                <input type="text" id="paymentSearchInput" oninput="renderPaymentsTable()" placeholder="Search invoice ID, user, plan..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <select id="paymentStatusFilter" onchange="renderPaymentsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                <option value="ALL">All Statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+                <option value="Refunded">Refunded</option>
+              </select>
+            </div>
+            <button onclick="openPaymentModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 self-end sm:self-auto">
+              <span data-icon="plus" data-icon-class="w-3.5 h-3.5"></span> Record Payment
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3.5 px-4">Invoice</th>
+                    <th class="py-3.5 px-4">Customer / User</th>
+                    <th class="py-3.5 px-4">Description</th>
+                    <th class="py-3.5 px-4">Method</th>
+                    <th class="py-3.5 px-4">Date</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Amount (₹)</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: USER ACTIVITY & AUDIT LOGS ==================== -->
+        <section id="view-activity" class="admin-view hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative w-full sm:w-64">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" data-icon="search" data-icon-class="w-3.5 h-3.5"></span>
+                <input type="text" id="activitySearchInput" oninput="renderActivityLogs()" placeholder="Search actor, IP, action..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <select id="activityCategoryFilter" onchange="renderActivityLogs()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                <option value="ALL">All Categories</option>
+                <option value="Auth">Authentication</option>
+                <option value="Users">User Management</option>
+                <option value="Billing">Billing &amp; Payments</option>
+                <option value="Security">Security &amp; Roles</option>
+                <option value="Support">Support Tickets</option>
+              </select>
+            </div>
+            <button onclick="clearActivityLogs()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-600 text-xs font-semibold cursor-pointer self-end sm:self-auto">
+              Clear Audit Trail
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div id="activityFeedContainer" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: ROLES & PERMISSIONS MATRIX ==================== -->
+        <section id="view-roles" class="admin-view hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Role-Based Access Control (RBAC) Matrix</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Toggle granular permissions per workspace role in real time</p>
+              </div>
+              <button onclick="savePermissionsMatrix()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">Save Permissions</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3 px-4">Module / Capability</th>
+                    <th class="py-3 px-4 text-center">Super Admin</th>
+                    <th class="py-3 px-4 text-center">Admin</th>
+                    <th class="py-3 px-4 text-center">Manager</th>
+                    <th class="py-3 px-4 text-center">Member</th>
+                    <th class="py-3 px-4 text-center">Viewer</th>
+                  </tr>
+                </thead>
+                <tbody id="rbacMatrixBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: SUPPORT TICKETS & ESCALATIONS ==================== -->
+        <section id="view-tickets" class="admin-view hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Customer &amp; User Support Desk</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Resolve billing inquiries, account unlocks, and feature requests</p>
+            </div>
+            <button onclick="openTicketModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+              <span data-icon="plus" data-icon-class="w-3.5 h-3.5"></span> New Ticket
+            </button>
+          </div>
+          <div id="ticketsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== VIEW 7: SYSTEM & SECURITY SETTINGS ==================== -->
+        <section id="view-settings" class="admin-view hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Authentication &amp; Security Policies</h3>
+            <div class="space-y-3 text-xs">
+              <label class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 cursor-pointer">
+                <div>
+                  <p class="font-semibold text-slate-800 dark:text-slate-100">Enforce Two-Factor Authentication (2FA)</p>
+                  <p class="text-[11px] text-slate-400">Require OTP verification for Admin &amp; Manager roles</p>
+                </div>
+                <input type="checkbox" id="cfg2FA" onchange="toggleSysConfig('enforce2FA', this.checked)" class="w-4 h-4 accent-teal-600" />
+              </label>
+              <label class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 cursor-pointer">
+                <div>
+                  <p class="font-semibold text-slate-800 dark:text-slate-100">Auto-Suspend Failed Billing Accounts</p>
+                  <p class="text-[11px] text-slate-400">Lock workspace access after 3 consecutive failed INR renewals</p>
+                </div>
+                <input type="checkbox" id="cfgAutoSuspend" onchange="toggleSysConfig('autoSuspendBilling', this.checked)" class="w-4 h-4 accent-teal-600" />
+              </label>
+              <label class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 cursor-pointer">
+                <div>
+                  <p class="font-semibold text-slate-800 dark:text-slate-100">Platform Maintenance Mode</p>
+                  <p class="text-[11px] text-slate-400">Display scheduled maintenance banner across all user sessions</p>
+                </div>
+                <input type="checkbox" id="cfgMaintenance" onchange="toggleSysConfig('maintenanceMode', this.checked)" class="w-4 h-4 accent-teal-600" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Platform Announcements &amp; Broadcast</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Send an instant system alert banner to all active workspace users.</p>
+            <textarea id="broadcastInput" rows="3" placeholder="e.g. Scheduled server upgrade tonight at 11:30 PM IST (15 mins downtime)." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+            <button onclick="sendAdminBroadcast()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">Publish Broadcast</button>
+          </div>
+
+          <div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Subscription Plan Quotas &amp; Feature Governance (Starter / Pro / Enterprise)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Decide exact creation limits and feature access for <strong>Starter (Free)</strong>, <strong>Pro</strong>, and <strong>Enterprise</strong> planners, plus per-user overrides.</p>
+              </div>
+              <button type="button" onclick="savePlanQuotasAndSync()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer">Save Plan Quotas</button>
+            </div>
+
+            <!-- Plan Tier Quota Matrix Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3 px-4">Resource / Capability</th>
+                    <th class="py-3 px-4 text-center text-slate-700 dark:text-slate-200">Starter (Free)</th>
+                    <th class="py-3 px-4 text-center text-blue-600 dark:text-blue-400">Pro Plan</th>
+                    <th class="py-3 px-4 text-center text-emerald-600 dark:text-emerald-400">Enterprise Plan</th>
+                  </tr>
+                </thead>
+                <tbody id="planQuotasMatrixBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+
+            <!-- Per-User Access & Override List -->
+            <div class="pt-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Per-User Feature Access &amp; Quota Overrides</h4>
+              <div id="propertyAccessControlList" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: ADD / EDIT USER ==================== -->
+  <div id="userModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="userModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Add New User</h3>
+        <button onclick="closeUserModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" data-icon="x" data-icon-class="w-4 h-4"></button>
+      </div>
+      <form id="userForm" onsubmit="handleUserSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="editUserId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name *</label>
+            <input type="text" id="userNameInput" required placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address *</label>
+            <input type="email" id="userEmailInput" required placeholder="aarav@company.in" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label id="userPwdLabel" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Account Password *</label>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="generateUserPassword()" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">Generate Strong</button>
+              <button type="button" id="btnToggleUserPwd" onclick="togglePasswordField('userPasswordInput', 'btnToggleUserPwd')" class="text-[11px] font-semibold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer">Show</button>
+            </div>
+          </div>
+          <input type="password" id="userPasswordInput" required minlength="6" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <p id="userPwdHint" class="text-[10px] text-slate-400 mt-1">Used by this user to sign in to NexusFlow.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Department</label>
+            <input type="text" id="userDeptInput" placeholder="e.g. Sales CRM" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Role</label>
+            <select id="userRoleInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+              <option value="Super Admin">Super Admin</option>
+              <option value="Member" selected>Member</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Plan</label>
+            <select id="userPlanInput" onchange="syncPlanPropertyLimitDefault()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+              <option value="Enterprise">Enterprise</option>
+              <option value="Pro" selected>Pro</option>
+              <option value="Starter">Starter (Free • Max 10 Props)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+            <select id="userStatusInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+              <option value="Active" selected>Active</option>
+              <option value="Invited">Invited</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">2FA Status</label>
+            <select id="user2FAInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+              <option value="true" selected>Enabled</option>
+              <option value="false">Disabled</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Create Properties &amp; Objects</label>
+            <select id="userCanCreatePropsInput" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <option value="true" selected>Allowed (Follow Plan Quotas)</option>
+              <option value="false">Blocked (Read-Only)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Max Properties Override</label>
+            <input type="number" id="userPropertyLimitInput" min="0" value="100" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+            <p class="text-[10px] text-slate-400 mt-0.5">Auto-fills from selected Plan</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeUserModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: RECORD PAYMENT ==================== -->
+  <div id="paymentModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Record Payment / Invoice</h3>
+        <button onclick="closePaymentModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" data-icon="x" data-icon-class="w-4 h-4"></button>
+      </div>
+      <form id="paymentForm" onsubmit="handlePaymentSubmit(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Customer / User *</label>
+          <select id="payUserSelect" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount (₹) *</label>
+            <input type="number" id="payAmountInput" required min="1" step="100" placeholder="4999" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+            <select id="payStatusInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+              <option value="Paid" selected>Paid</option>
+              <option value="Pending">Pending</option>
+              <option value="Failed">Failed</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Payment Method</label>
+            <select id="payMethodInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+              <option value="UPI / Razorpay">UPI / Razorpay</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Bank Transfer (NEFT)">Bank Transfer (NEFT)</option>
+              <option value="Stripe">Stripe</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Date *</label>
+            <input type="date" id="payDateInput" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Invoice Description *</label>
+          <input type="text" id="payDescInput" required placeholder="e.g. Pro Plan Monthly Subscription" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closePaymentModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: NEW SUPPORT TICKET ==================== -->
+  <div id="ticketModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Create Support Ticket</h3>
+        <button onclick="closeTicketModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" data-icon="x" data-icon-class="w-4 h-4"></button>
+      </div>
+      <form id="ticketForm" onsubmit="handleTicketSubmit(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject *</label>
+          <input type="text" id="ticketSubjectInput" required placeholder="e.g. Invoice GST number update request" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Requester *</label>
+            <select id="ticketUserSelect" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Priority</label>
+            <select id="ticketPriorityInput" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Details</label>
+          <textarea id="ticketNotesInput" rows="3" placeholder="Describe the issue..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTicketModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">Create Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: RESET USER PASSWORD ==================== -->
+  <div id="resetPwdModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center" data-icon="key" data-icon-class="w-4 h-4"></span>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Reset User Password</h3>
+        </div>
+        <button onclick="closeResetPwdModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" data-icon="x" data-icon-class="w-4 h-4"></button>
+      </div>
+      <form onsubmit="handleResetPwdSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="resetPwdUserId" />
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800">
+          <p class="text-xs font-bold text-slate-800 dark:text-slate-100" id="resetPwdUserLabel">User Account</p>
+          <p class="text-[11px] text-slate-400" id="resetPwdCurrentMasked">Current Password: ••••••••</p>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">New Password *</label>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="generateResetPassword()" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">Auto-Generate</button>
+              <button type="button" id="btnToggleResetPwd" onclick="togglePasswordField('resetNewPwdInput', 'btnToggleResetPwd')" class="text-[11px] font-semibold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer">Show</button>
+            </div>
+          </div>
+          <input type="password" id="resetNewPwdInput" required minlength="6" placeholder="Enter new password (min 6 chars)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeResetPwdModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LOCK SCREEN / MONGODB ADMIN SIGN IN ==================== -->
+  <div id="adminLockOverlay" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-900 to-teal-700 flex items-center justify-center text-white shadow-md" data-icon="shield" data-icon-class="w-5 h-5"></div>
+        <div>
+          <h3 id="lockModalHeading" class="text-lg font-bold text-slate-900 dark:text-white">Admin Console Sign In</h3>
+          <p id="lockModalSubheading" class="text-xs text-slate-500 dark:text-slate-400">Sign in to sync users &amp; payments with MongoDB</p>
+        </div>
+      </div>
+
+      <!-- Mode Toggle (Sign In vs First-Time Super Admin Setup) -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+        <button type="button" id="btnAuthModeLogin" onclick="setAdminAuthMode('login')" class="py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-2xs cursor-pointer">Sign In</button>
+        <button type="button" id="btnAuthModeRegister" onclick="setAdminAuthMode('register')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 cursor-pointer">First-Time Setup</button>
+      </div>
+
+      <form onsubmit="unlockAdminSession(event)" class="space-y-4">
+        <div id="lockNameFieldWrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Super Admin Name *</label>
+          <input type="text" id="adminLockName" placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Admin Email *</label>
+          <input type="email" id="adminLockEmail" required value="admin@nexusflow.io" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Password *</label>
+            <button type="button" id="btnToggleLockPwd" onclick="togglePasswordField('adminLockPwd', 'btnToggleLockPwd')" class="text-[11px] font-semibold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer">Show</button>
+          </div>
+          <input type="password" id="adminLockPwd" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Backend API Base URL</label>
+          <input type="text" id="adminApiUrlInput" value="http://localhost:5001/api" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-600 dark:text-slate-300" />
+        </div>
+        <button type="submit" id="btnAdminAuthSubmit" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-md cursor-pointer">Sign In &amp; Connect MongoDB</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const SVG_ICONS = {
+      'shield': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+      'pie-chart': '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+      'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+      'credit-card': '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+      'indian-rupee': '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>',
+      'activity': '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+      'key': '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+      'life-buoy': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" x2="9.17" y1="4.93" y2="9.17"/><line x1="14.83" x2="19.07" y1="14.83" y2="19.07"/><line x1="14.83" x2="19.07" y1="9.17" y2="4.93"/><line x1="4.93" x2="9.17" y1="19.07" y2="14.83"/>',
+      'settings': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+      'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+      'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      'menu': '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+      'x': '<line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>',
+      'plus': '<line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/>',
+      'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+      'chevron-down': '<polyline points="6 9 12 15 18 9"/>',
+      'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+      'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      'edit': '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+      'trash': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+      'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+      'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+      'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
+    };
+
+    function getIcon(name, className = 'w-4 h-4') {
+      const inner = SVG_ICONS[name] || SVG_ICONS['shield'];
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${className} inline-block shrink-0" aria-hidden="true">${inner}</svg>`;
+    }
+
+    function hydrateStaticIcons() {
+      document.querySelectorAll('[data-icon]').forEach(el => {
+        el.innerHTML = getIcon(el.getAttribute('data-icon'), el.getAttribute('data-icon-class') || 'w-4 h-4');
+      });
+    }
+
+    function formatINR(amount) {
+      return '₹' + Number(amount || 0).toLocaleString('en-IN');
+    }
+
+    function getInitials(name) {
+      return (name || 'SA').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    const ADMIN_STORAGE_KEY = 'nexusflow_super_admin_v1';
+    const TODAY_STR = new Date().toISOString().split('T')[0];
+
+    let adminAuthMode = 'login'; // 'login' | 'register'
+    let apiConnected = false;
+
+    function getApiBase() {
+      const custom = document.getElementById('adminApiUrlInput')?.value?.trim();
+      if (custom) {
+        adminState.apiBase = custom.replace(/\/+$/, '');
+        return adminState.apiBase;
+      }
+      if (adminState.apiBase) return adminState.apiBase;
+      const origin = window.location.origin;
+      if (origin && origin.startsWith('http') && !origin.includes('localhost:3000')) {
+        return origin + '/api';
+      }
+      return 'http://localhost:5001/api';
+    }
+
+    async function apiFetch(endpoint, options = {}) {
+      const base = getApiBase();
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(adminState.token ? { Authorization: `Bearer ${adminState.token}` } : {}),
+        ...(options.headers || {})
+      };
+      const res = await fetch(`${base}${endpoint}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function updateApiStatusBadge(connected, label = null) {
+      apiConnected = connected;
+      const dot = document.getElementById('dbStatusDot');
+      const txt = document.getElementById('dbStatusText');
+      if (!dot || !txt) return;
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        txt.textContent = label || 'MongoDB Live';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = label || 'Local Fallback';
+      }
+    }
+
+    function setAdminAuthMode(mode) {
+      adminAuthMode = mode;
+      const nameWrap = document.getElementById('lockNameFieldWrap');
+      const nameInput = document.getElementById('adminLockName');
+      const btnLogin = document.getElementById('btnAuthModeLogin');
+      const btnReg = document.getElementById('btnAuthModeRegister');
+      const submitBtn = document.getElementById('btnAdminAuthSubmit');
+
+      if (mode === 'register') {
+        nameWrap.classList.remove('hidden');
+        nameInput.required = true;
+        btnReg.className = 'py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-2xs cursor-pointer';
+        btnLogin.className = 'py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 cursor-pointer';
+        submitBtn.textContent = 'Create Super Admin & Connect';
+      } else {
+        nameWrap.classList.add('hidden');
+        nameInput.required = false;
+        btnLogin.className = 'py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-2xs cursor-pointer';
+        btnReg.className = 'py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 cursor-pointer';
+        submitBtn.textContent = 'Sign In & Connect MongoDB';
+      }
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return 'Just now';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' • ' + d.toISOString().split('T')[0];
+    }
+
+    async function syncAdminFromMongoDB() {
+      if (!adminState.token) return false;
+      try {
+        const data = await apiFetch('/admin/overview');
+        adminState.users = (data.users || []).map(u => ({
+          id: u.id || u._id,
+          name: u.name,
+          email: u.email,
+          password: u.plainPassword || '',
+          dept: u.dept || 'Operations',
+          role: u.role || 'Member',
+          plan: u.plan || 'Pro',
+          status: u.status || 'Active',
+          twoFA: Boolean(u.twoFA),
+          canCreateProperties: u.canCreateProperties !== false,
+          propertyLimit: Number(u.propertyLimit ?? ((u.plan || 'Pro') === 'Starter' ? 10 : 100)),
+          color: u.avatarColor || '#0d9488',
+          lastLogin: formatRelativeTime(u.lastLoginAt || u.updatedAt)
+        }));
+        adminState.payments = (data.payments || []).map(p => ({
+          id: p._id || p.id,
+          invoiceId: p.invoiceId,
+          userId: p.userId,
+          userName: p.userName,
+          userEmail: p.userEmail,
+          desc: p.description || p.desc,
+          method: p.method,
+          date: p.date,
+          status: p.status,
+          amount: p.amount
+        }));
+        adminState.activities = (data.activities || []).map(a => ({
+          id: a._id || a.id,
+          actor: a.actor,
+          category: a.category || 'System',
+          action: a.action,
+          time: formatRelativeTime(a.createdAt || a.time)
+        }));
+        updateApiStatusBadge(true, 'MongoDB Live');
+        saveAdminState();
+        refreshAll();
+        return true;
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          adminState.token = null;
+          adminState.locked = true;
+          saveAdminState();
+          updateLockUI();
+          showToast(err.message, 'error');
+        } else {
+          updateApiStatusBadge(false, 'Offline (Local)');
+        }
+        return false;
+      }
+    }
+
+    let adminState = {
+      theme: 'light',
+      locked: true,
+      token: null,
+      apiBase: 'http://localhost:5001/api',
+      adminUser: { name: 'Super Admin', email: 'admin@nexusflow.io', password: 'Admin@123' },
+      users: [],
+      payments: [],
+      activities: [],
+      tickets: [],
+      revealedUserPwds: {},
+      permissions: {
+        'Manage Users & Roles': { 'Super Admin': true, 'Admin': true, 'Manager': false, 'Member': false, 'Viewer': false },
+        'View & Record Payments': { 'Super Admin': true, 'Admin': true, 'Manager': true, 'Member': false, 'Viewer': false },
+        'Create Client Spaces & Deals': { 'Super Admin': true, 'Admin': true, 'Manager': true, 'Member': true, 'Viewer': false },
+        'Log Time & Update Tasks': { 'Super Admin': true, 'Admin': true, 'Manager': true, 'Member': true, 'Viewer': false },
+        'Export Audit & Billing Reports': { 'Super Admin': true, 'Admin': true, 'Manager': true, 'Member': false, 'Viewer': true }
+      },
+      sysConfig: {
+        enforce2FA: true,
+        autoSuspendBilling: false,
+        maintenanceMode: false
+      },
+      planQuotas: {
+        Starter: {
+          maxProperties: 10,
+          maxRecords: 100,
+          maxCustomObjects: 1,
+          maxSpaces: 2,
+          maxWorkflows: 2,
+          maxFormsAndBots: 2,
+          canCreateProperties: true,
+          canCreateCustomObjects: true,
+          canUsePrivateApps: false
+        },
+        Pro: {
+          maxProperties: 100,
+          maxRecords: 2500,
+          maxCustomObjects: 10,
+          maxSpaces: 25,
+          maxWorkflows: 25,
+          maxFormsAndBots: 15,
+          canCreateProperties: true,
+          canCreateCustomObjects: true,
+          canUsePrivateApps: true
+        },
+        Enterprise: {
+          maxProperties: 1000,
+          maxRecords: 50000,
+          maxCustomObjects: 100,
+          maxSpaces: 250,
+          maxWorkflows: 250,
+          maxFormsAndBots: 100,
+          canCreateProperties: true,
+          canCreateCustomObjects: true,
+          canUsePrivateApps: true
+        }
+      }
+    };
+
+    let revenueChartInstance = null;
+    let planChartInstance = null;
+
+    function getDefaultAdminData() {
+      return {
+        users: [
+          { id: 'u1', name: 'Aarav Sharma', email: 'aarav@nexusflow.io', password: 'Admin@123', dept: 'Executive', role: 'Super Admin', plan: 'Enterprise', status: 'Active', twoFA: true, canCreateProperties: true, propertyLimit: 100, color: '#0d9488', lastLogin: 'Just now' },
+          { id: 'u2', name: 'Priya Nair', email: 'priya@nexusflow.io', password: 'Priya@2026', dept: 'Operations', role: 'Admin', plan: 'Enterprise', status: 'Active', twoFA: true, canCreateProperties: true, propertyLimit: 100, color: '#2563eb', lastLogin: '14 mins ago' },
+          { id: 'u3', name: 'Rohan Verma', email: 'rohan@nexusflow.io', password: 'Rohan@2026', dept: 'Sales CRM', role: 'Manager', plan: 'Pro', status: 'Active', twoFA: true, canCreateProperties: true, propertyLimit: 100, color: '#7c3aed', lastLogin: '1 hour ago' },
+          { id: 'u4', name: 'Sneha Iyer', email: 'sneha@nexusflow.io', password: 'Sneha@2026', dept: 'Delivery', role: 'Member', plan: 'Pro', status: 'Invited', twoFA: false, canCreateProperties: true, propertyLimit: 100, color: '#d97706', lastLogin: 'Invite Sent' },
+          { id: 'u5', name: 'Kabir Mehta', email: 'kabir@clientcorp.in', password: 'Kabir@2026', dept: 'Client Audit', role: 'Viewer', plan: 'Starter', status: 'Suspended', twoFA: false, canCreateProperties: true, propertyLimit: 10, color: '#e11d48', lastLogin: '3 days ago' }
+        ],
+        payments: [
+          { id: 'p1', invoiceId: 'INV-2041', userId: 'u1', userName: 'Aarav Sharma', userEmail: 'aarav@nexusflow.io', desc: 'Enterprise Annual Workspace License', method: 'Bank Transfer (NEFT)', date: TODAY_STR, status: 'Paid', amount: 48000 },
+          { id: 'p2', invoiceId: 'INV-2042', userId: 'u2', userName: 'Priya Nair', userEmail: 'priya@nexusflow.io', desc: 'Pro Team Seat Expansion (5 Seats)', method: 'UPI / Razorpay', date: TODAY_STR, status: 'Paid', amount: 14999 },
+          { id: 'p3', invoiceId: 'INV-2043', userId: 'u3', userName: 'Rohan Verma', userEmail: 'rohan@nexusflow.io', desc: 'CRM Automation Add-on Pack', method: 'Credit Card', date: TODAY_STR, status: 'Pending', amount: 6500 },
+          { id: 'p4', invoiceId: 'INV-2044', userId: 'u5', userName: 'Kabir Mehta', userEmail: 'kabir@clientcorp.in', desc: 'Starter Monthly Subscription', method: 'Stripe', date: TODAY_STR, status: 'Failed', amount: 2499 }
+        ],
+        activities: [
+          { id: 'a1', actor: 'aarav@nexusflow.io', category: 'Auth', action: 'Signed in via 2FA verified session (IP: 103.21.58.14)', time: '2 mins ago' },
+          { id: 'a2', actor: 'priya@nexusflow.io', category: 'Billing', action: 'Recorded payment INV-2042 (₹14,999 • Paid)', time: '18 mins ago' },
+          { id: 'a3', actor: 'aarav@nexusflow.io', category: 'Security', action: 'Suspended account kabir@clientcorp.in due to failed renewal', time: '1 hour ago' },
+          { id: 'a4', actor: 'rohan@nexusflow.io', category: 'Users', action: 'Updated role permissions for Sales CRM team', time: '3 hours ago' }
+        ],
+        tickets: [
+          { id: 'tk1', code: 'SUP-101', subject: 'Add GSTIN to INV-2041 Tax Invoice', user: 'Aarav Sharma', priority: 'High', status: 'Open', notes: 'Need updated PDF invoice with corporate GST number.' },
+          { id: 'tk2', code: 'SUP-102', subject: 'Requesting Pro Plan Upgrade for 3 Members', user: 'Rohan Verma', priority: 'Medium', status: 'In Progress', notes: 'Awaiting manager approval.' }
+        ]
+      };
+    }
+
+    function loadAdminState() {
+      try {
+        const raw = localStorage.getItem(ADMIN_STORAGE_KEY);
+        if (raw) {
+          adminState = { ...adminState, ...JSON.parse(raw) };
+        } else {
+          const defaults = getDefaultAdminData();
+          adminState = { ...adminState, ...defaults };
+          saveAdminState();
+        }
+      } catch (e) {
+        const defaults = getDefaultAdminData();
+        adminState = { ...adminState, ...defaults };
+      }
+      applyTheme(adminState.theme);
+    }
+
+    function saveAdminState() {
+      try {
+        localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminState));
+      } catch (e) {}
+    }
+
+    function resetDemoAdminData() {
+      const defaults = getDefaultAdminData();
+      adminState.users = defaults.users;
+      adminState.payments = defaults.payments;
+      adminState.activities = defaults.activities;
+      adminState.tickets = defaults.tickets;
+      saveAdminState();
+      refreshAll();
+      showToast('Reset to fresh admin demo dataset!', 'info');
+    }
+
+    function logActivity(category, action) {
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' • ' + TODAY_STR;
+      adminState.activities.unshift({
+        id: 'a_' + Date.now(),
+        actor: adminState.adminUser.email,
+        category,
+        action,
+        time: now
+      });
+    }
+
+    function exportAdminJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(adminState, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = `nexus-admin-export-${TODAY_STR}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Admin snapshot exported!', 'success');
+    }
+
+    function toggleTheme() {
+      adminState.theme = adminState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(adminState.theme);
+      saveAdminState();
+      renderOverviewCharts();
+    }
+
+    function applyTheme(theme) {
+      const wrap = document.getElementById('themeIconWrap');
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        if (wrap) wrap.innerHTML = getIcon('sun', 'w-4 h-4 text-amber-400');
+      } else {
+        document.documentElement.classList.remove('dark');
+        if (wrap) wrap.innerHTML = getIcon('moon', 'w-4 h-4');
+      }
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('mobileOverlay').classList.toggle('hidden');
+    }
+
+    function toggleAdminMenu() {
+      document.getElementById('adminProfileMenu').classList.toggle('hidden');
+    }
+
+    function lockAdminSession() {
+      adminState.locked = true;
+      adminState.token = null;
+      saveAdminState();
+      updateApiStatusBadge(false, 'Signed Out');
+      updateLockUI();
+    }
+
+    async function unlockAdminSession(e) {
+      e.preventDefault();
+      const email = document.getElementById('adminLockEmail').value.trim();
+      const pwd = document.getElementById('adminLockPwd').value;
+      const name = document.getElementById('adminLockName')?.value.trim() || 'Super Admin';
+      const base = getApiBase();
+
+      try {
+        const endpoint = adminAuthMode === 'register' ? '/auth/register' : '/auth/login';
+        const payload = adminAuthMode === 'register'
+          ? { name, email, password: pwd, org: 'NexusFlow Studio', dept: 'Executive' }
+          : { email, password: pwd };
+
+        const data = await apiFetch(endpoint, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+
+        if (data.user.role !== 'Super Admin' && data.user.role !== 'Admin') {
+          showToast(`Access denied: "${data.user.role}" does not have Admin privileges.`, 'error');
+          return;
+        }
+
+        adminState.token = data.token;
+        adminState.locked = false;
+        adminState.apiBase = base;
+        adminState.adminUser = { name: data.user.name, email: data.user.email, password: pwd };
+
+        document.getElementById('adminLockPwd').value = '';
+        document.getElementById('headerAdminName').textContent = data.user.name;
+        document.getElementById('headerAdminAvatar').textContent = getInitials(data.user.name);
+        document.getElementById('menuAdminName').textContent = data.user.name;
+        document.getElementById('menuAdminEmail').textContent = data.user.email;
+
+        saveAdminState();
+        updateLockUI();
+        await syncAdminFromMongoDB();
+        showToast(`Signed in to MongoDB as ${data.user.name} (${data.user.role})!`, 'success');
+      } catch (err) {
+        // If backend server is unreachable, allow local demo fallback
+        if (!err.status) {
+          const matchedAdmin = adminState.users.find(u => u.email.toLowerCase() === email.toLowerCase() && (u.role === 'Super Admin' || u.role === 'Admin'));
+          if (matchedAdmin && matchedAdmin.password === pwd) {
+            adminState.locked = false;
+            adminState.adminUser = { name: matchedAdmin.name, email: matchedAdmin.email, password: pwd };
+            updateApiStatusBadge(false, 'Local Mode');
+            saveAdminState();
+            updateLockUI();
+            refreshAll();
+            showToast('Backend unreachable — unlocked in Local Storage mode.', 'info');
+            return;
+          }
+        }
+        showToast(err.message || 'Authentication failed.', 'error');
+      }
+    }
+
+    function togglePasswordField(inputId, btnId) {
+      const inp = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!inp || !btn) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function createRandomStrongPassword() {
+      const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const lower = 'abcdefghijkmnpqrstuvwxyz';
+      const nums = '23456789';
+      const syms = '@#$%&*!';
+      const all = upper + lower + nums + syms;
+      let pwd = upper[Math.floor(Math.random() * upper.length)]
+              + lower[Math.floor(Math.random() * lower.length)]
+              + nums[Math.floor(Math.random() * nums.length)]
+              + syms[Math.floor(Math.random() * syms.length)];
+      for (let i = 0; i < 6; i++) {
+        pwd += all[Math.floor(Math.random() * all.length)];
+      }
+      return pwd.split('').sort(() => Math.random() - 0.5).join('');
+    }
+
+    function generateUserPassword() {
+      const inp = document.getElementById('userPasswordInput');
+      const btn = document.getElementById('btnToggleUserPwd');
+      if (!inp) return;
+      inp.value = createRandomStrongPassword();
+      inp.type = 'text';
+      if (btn) btn.textContent = 'Hide';
+    }
+
+    function generateResetPassword() {
+      const inp = document.getElementById('resetNewPwdInput');
+      const btn = document.getElementById('btnToggleResetPwd');
+      if (!inp) return;
+      inp.value = createRandomStrongPassword();
+      inp.type = 'text';
+      if (btn) btn.textContent = 'Hide';
+    }
+
+    function toggleRevealTablePassword(userId) {
+      adminState.revealedUserPwds = adminState.revealedUserPwds || {};
+      adminState.revealedUserPwds[userId] = !adminState.revealedUserPwds[userId];
+      renderUsersTable();
+    }
+
+    function updateLockUI() {
+      const overlay = document.getElementById('adminLockOverlay');
+      if (adminState.locked) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      } else {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    }
+
+    function switchAdminView(viewName) {
+      const titles = {
+        overview: 'Executive Admin Overview',
+        users: 'User Management & Access Control',
+        payments: 'Payments, Invoices & Subscriptions (₹)',
+        activity: 'Live User Activity & Audit Logs',
+        roles: 'Roles & Permissions Matrix',
+        tickets: 'Support Tickets & Escalations',
+        settings: 'System & Security Settings'
+      };
+      document.getElementById('pageTitle').textContent = titles[viewName] || 'Admin Dashboard';
+
+      document.querySelectorAll('.admin-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 shadow-2xs transition-all cursor-pointer';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all cursor-pointer';
+        }
+      });
+
+      if (window.innerWidth < 1024 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
+        toggleMobileSidebar();
+      }
+
+      if (viewName === 'overview') renderOverview();
+      if (viewName === 'users') renderUsersTable();
+      if (viewName === 'payments') renderPaymentsTable();
+      if (viewName === 'activity') renderActivityLogs();
+      if (viewName === 'roles') renderRBACMatrix();
+      if (viewName === 'tickets') renderTickets();
+      if (viewName === 'settings') renderSystemSettings();
+    }
+
+    // -------------------- RENDER OVERVIEW --------------------
+    function renderOverview() {
+      const totalUsers = adminState.users.length;
+      const activeUsers = adminState.users.filter(u => u.status === 'Active').length;
+      const suspendedUsers = adminState.users.filter(u => u.status === 'Suspended').length;
+      const paidTotal = adminState.payments.filter(p => p.status === 'Paid').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const pendingTotal = adminState.payments.filter(p => p.status === 'Pending').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const openTickets = adminState.tickets.filter(t => t.status !== 'Resolved').length;
+
+      const kpis = [
+        { label: 'Total Users', value: totalUsers, icon: 'users', color: 'text-slate-700 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800' },
+        { label: 'Active Seats', value: activeUsers, icon: 'check-circle', color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-950/60' },
+        { label: 'Suspended', value: suspendedUsers, icon: 'alert-triangle', color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-950/60' },
+        { label: 'Collected Revenue', value: formatINR(paidTotal), icon: 'indian-rupee', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/60' },
+        { label: 'Pending Invoices', value: formatINR(pendingTotal), icon: 'credit-card', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/60' },
+        { label: 'Open Tickets', value: openTickets, icon: 'life-buoy', color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-50 dark:bg-violet-950/60' }
+      ];
+
+      document.getElementById('overviewKpiGrid').innerHTML = kpis.map(k => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl ${k.bg} ${k.color} flex items-center justify-center shrink-0">
+            ${getIcon(k.icon, 'w-5 h-5')}
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">${k.label}</p>
+            <p class="text-lg font-bold text-slate-900 dark:text-white mt-0.5 truncate">${k.value}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('overviewRecentPayments').innerHTML = adminState.payments.slice(0, 4).map(p => `
+        <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${p.invoiceId} — ${p.userName}</p>
+            <p class="text-[11px] text-slate-400 truncate">${p.desc} • ${p.method}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${formatINR(p.amount)}</p>
+            <span class="text-[10px] font-semibold text-slate-500">${p.status}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('overviewRecentActivity').innerHTML = adminState.activities.slice(0, 4).map(a => `
+        <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${a.action}</p>
+            <p class="text-[11px] text-slate-400 truncate">${a.actor}</p>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0">${a.time}</span>
+        </div>
+      `).join('');
+
+      renderOverviewCharts();
+    }
+
+    function renderOverviewCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isDark = adminState.theme === 'dark';
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+
+      const ctxRev = document.getElementById('revenueChart');
+      if (ctxRev) {
+        if (revenueChartInstance) revenueChartInstance.destroy();
+        const paid = adminState.payments.filter(p => p.status === 'Paid').reduce((s, p) => s + Number(p.amount || 0), 0);
+        const pending = adminState.payments.filter(p => p.status === 'Pending').reduce((s, p) => s + Number(p.amount || 0), 0);
+        revenueChartInstance = new Chart(ctxRev, {
+          type: 'bar',
+          data: {
+            labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec (Current)'],
+            datasets: [
+              { label: 'Collected (₹)', data: [32000, 41500, 38000, 52000, paid], backgroundColor: '#0d9488', borderRadius: 6 },
+              { label: 'Pending (₹)', data: [4000, 2500, 5000, 3000, pending], backgroundColor: '#f59e0b', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: textColor, font: { family: 'Alexandria', size: 11 } } } },
+            scales: {
+              x: { ticks: { color: textColor, font: { family: 'Alexandria' } }, grid: { display: false } },
+              y: { ticks: { color: textColor, font: { family: 'Alexandria' } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      const ctxPlan = document.getElementById('planDistributionChart');
+      if (ctxPlan) {
+        if (planChartInstance) planChartInstance.destroy();
+        const plans = ['Enterprise', 'Pro', 'Starter'];
+        const counts = plans.map(pl => adminState.users.filter(u => u.plan === pl).length);
+        planChartInstance = new Chart(ctxPlan, {
+          type: 'doughnut',
+          data: {
+            labels: plans,
+            datasets: [{ data: counts, backgroundColor: ['#0d9488', '#3b82f6', '#94a3b8'], borderWidth: 0 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Alexandria', size: 11 } } } }
+          }
+        });
+      }
+    }
+
+    // -------------------- RENDER USERS --------------------
+    function renderUsersTable() {
+      const q = (document.getElementById('userSearchInput')?.value || '').toLowerCase();
+      const roleF = document.getElementById('userRoleFilter')?.value || 'ALL';
+      const statF = document.getElementById('userStatusFilter')?.value || 'ALL';
+
+      const list = adminState.users.filter(u => {
+        const mQ = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.dept || '').toLowerCase().includes(q);
+        const mR = roleF === 'ALL' || u.role === roleF;
+        const mS = statF === 'ALL' || u.status === statF;
+        return mQ && mR && mS;
+      });
+
+      document.getElementById('usersTableBody').innerHTML = list.map(u => {
+        const badge = u.status === 'Active'
+          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+          : (u.status === 'Suspended' ? 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300');
+        const isRevealed = Boolean(adminState.revealedUserPwds?.[u.id]);
+        const pwdDisplay = u.password
+          ? (isRevealed ? u.password : '••••••••')
+          : 'Not set';
+        const propLimit = u.plan === 'Starter' ? Math.min(10, Number(u.propertyLimit ?? 10)) : Number(u.propertyLimit ?? 100);
+        const canProps = u.canCreateProperties !== false;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl text-white font-bold text-xs flex items-center justify-center shrink-0" style="background-color:${u.color || '#0d9488'}">${getInitials(u.name)}</div>
+                <div>
+                  <p class="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">${u.name}</p>
+                  <p class="text-[11px] text-slate-400">${u.email} • ${u.dept || 'General'}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <select onchange="changeUserRole('${u.id}', this.value)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                ${['Super Admin', 'Admin', 'Manager', 'Member', 'Viewer'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">${u.plan}${u.plan === 'Starter' ? ' (Free)' : ''}</span>
+              <div class="mt-1 flex items-center gap-1.5">
+                <button type="button" onclick="toggleUserPropertyAccess('${u.id}')" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${canProps ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300'}">${canProps ? `Props: ${propLimit} max` : 'Props: Blocked'}</button>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge}">${u.status}</span></td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-mono text-slate-700 dark:text-slate-200">
+                <span>${pwdDisplay}</span>
+                ${u.password ? `<button type="button" onclick="toggleRevealTablePassword('${u.id}')" class="text-[10px] font-sans font-bold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer">${isRevealed ? 'Hide' : 'Show'}</button>` : ''}
+              </div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-xs">${u.twoFA ? '<span class="text-emerald-600 font-bold">On</span>' : '<span class="text-slate-400">Off</span>'}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500">${u.lastLogin}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openResetPwdModal('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 cursor-pointer" title="Reset Password">Reset Pwd</button>
+                <button onclick="toggleUserSuspend('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-amber-50 dark:bg-slate-800 text-slate-600 hover:text-amber-700 cursor-pointer">${u.status === 'Suspended' ? 'Activate' : 'Suspend'}</button>
+                <button onclick="openUserModal('${u.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 cursor-pointer" title="Edit">${getIcon('edit', 'w-3.5 h-3.5')}</button>
+                <button onclick="deleteUser('${u.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer" title="Delete">${getIcon('trash', 'w-3.5 h-3.5')}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openUserModal(userId = null) {
+      document.getElementById('userForm').reset();
+      document.getElementById('editUserId').value = '';
+      const pwdInput = document.getElementById('userPasswordInput');
+      const pwdToggle = document.getElementById('btnToggleUserPwd');
+      pwdInput.type = 'password';
+      if (pwdToggle) pwdToggle.textContent = 'Show';
+
+      if (userId) {
+        const u = adminState.users.find(x => x.id === userId);
+        if (!u) return;
+        document.getElementById('userModalTitle').textContent = 'Edit User';
+        document.getElementById('editUserId').value = u.id;
+        document.getElementById('userNameInput').value = u.name;
+        document.getElementById('userEmailInput').value = u.email;
+        pwdInput.value = u.password || '';
+        pwdInput.required = false;
+        document.getElementById('userPwdLabel').textContent = 'Account Password';
+        document.getElementById('userPwdHint').textContent = 'Edit password directly or leave as-is to keep current password.';
+        document.getElementById('userDeptInput').value = u.dept || '';
+        document.getElementById('userRoleInput').value = u.role;
+        document.getElementById('userPlanInput').value = u.plan;
+        document.getElementById('userStatusInput').value = u.status;
+        document.getElementById('user2FAInput').value = String(u.twoFA);
+        document.getElementById('userCanCreatePropsInput').value = String(u.canCreateProperties !== false);
+        document.getElementById('userPropertyLimitInput').value = u.plan === 'Starter' ? Math.min(10, Number(u.propertyLimit ?? 10)) : Number(u.propertyLimit ?? 100);
+      } else {
+        document.getElementById('userModalTitle').textContent = 'Add New User';
+        pwdInput.required = true;
+        document.getElementById('userPwdLabel').textContent = 'Account Password *';
+        document.getElementById('userPwdHint').textContent = 'Set an initial password or click "Generate Strong".';
+        document.getElementById('userCanCreatePropsInput').value = 'true';
+        document.getElementById('userPropertyLimitInput').value = '100';
+      }
+      const m = document.getElementById('userModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function syncPlanPropertyLimitDefault() {
+      const plan = document.getElementById('userPlanInput')?.value || 'Pro';
+      const limInp = document.getElementById('userPropertyLimitInput');
+      const canInp = document.getElementById('userCanCreatePropsInput');
+      const tier = adminState.planQuotas?.[plan] || { maxProperties: plan === 'Starter' ? 10 : 100, canCreateProperties: true };
+      if (limInp) limInp.value = String(tier.maxProperties);
+      if (canInp) canInp.value = String(tier.canCreateProperties !== false);
+    }
+
+    function closeUserModal() {
+      const m = document.getElementById('userModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function handleUserSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editUserId').value;
+      const name = document.getElementById('userNameInput').value.trim();
+      const email = document.getElementById('userEmailInput').value.trim();
+      const password = document.getElementById('userPasswordInput').value.trim();
+      const dept = document.getElementById('userDeptInput').value.trim() || 'Operations';
+      const role = document.getElementById('userRoleInput').value;
+      const plan = document.getElementById('userPlanInput').value;
+      const status = document.getElementById('userStatusInput').value;
+      const twoFA = document.getElementById('user2FAInput').value === 'true';
+      const canCreateProperties = document.getElementById('userCanCreatePropsInput').value === 'true';
+      const rawLimit = Number(document.getElementById('userPropertyLimitInput').value || (plan === 'Starter' ? 10 : 100));
+      const propertyLimit = plan === 'Starter' ? Math.min(10, Math.max(0, rawLimit)) : Math.max(0, rawLimit);
+      const colors = ['#0d9488', '#2563eb', '#7c3aed', '#d97706', '#e11d48'];
+
+      // Save directly to MongoDB when authenticated with backend
+      if (adminState.token) {
+        try {
+          if (id && /^[a-f\d]{24}$/i.test(id)) {
+            await apiFetch(`/admin/users/${id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({
+                name,
+                dept,
+                role,
+                plan,
+                status,
+                twoFA,
+                canCreateProperties,
+                propertyLimit,
+                ...(password.length >= 6 ? { newPassword: password } : {})
+              })
+            });
+            closeUserModal();
+            await syncAdminFromMongoDB();
+            showToast(`Updated ${name} in MongoDB!`, 'success');
+          } else {
+            if (!password || password.length < 6) {
+              showToast('Please enter a password of at least 6 characters.', 'error');
+              return;
+            }
+            await apiFetch('/admin/users', {
+              method: 'POST',
+              body: JSON.stringify({ name, email, password, dept, role, plan, status, twoFA, canCreateProperties, propertyLimit })
+            });
+            closeUserModal();
+            await syncAdminFromMongoDB();
+            showToast(`Saved ${name} to MongoDB Compass!`, 'success');
+          }
+          return;
+        } catch (err) {
+          showToast(err.message || 'Failed to save user to MongoDB.', 'error');
+          return;
+        }
+      }
+
+      // Local fallback when not connected to backend
+      if (id) {
+        const idx = adminState.users.findIndex(u => u.id === id);
+        if (idx > -1) {
+          const updatedPwd = password || adminState.users[idx].password;
+          adminState.users[idx] = { ...adminState.users[idx], name, email, password: updatedPwd, dept, role, plan, status, twoFA, canCreateProperties, propertyLimit };
+          if (adminState.adminUser.email.toLowerCase() === email.toLowerCase()) {
+            adminState.adminUser.password = updatedPwd;
+            adminState.adminUser.name = name;
+          }
+        }
+        logActivity('Users', `Updated user profile & property access (${canCreateProperties ? propertyLimit + ' max' : 'Blocked'}) for ${name}`);
+        showToast(`Updated ${name}`, 'success');
+      } else {
+        if (!password || password.length < 6) {
+          showToast('Please enter a password of at least 6 characters.', 'error');
+          return;
+        }
+        adminState.users.unshift({
+          id: 'u_' + Date.now(),
+          name, email, password, dept, role, plan, status, twoFA, canCreateProperties, propertyLimit,
+          color: colors[adminState.users.length % colors.length],
+          lastLogin: status === 'Invited' ? 'Invite Sent' : 'Just now'
+        });
+        logActivity('Users', `Created new user ${name} (${email}) on ${plan} plan`);
+        showToast(`Added ${name} with login credentials`, 'success');
+      }
+      saveAdminState();
+      closeUserModal();
+      refreshAll();
+    }
+
+    async function toggleUserPropertyAccess(userId) {
+      const u = adminState.users.find(x => x.id === userId);
+      if (!u) return;
+      const nextAccess = u.canCreateProperties === false;
+      const nextLimit = u.plan === 'Starter' ? 10 : Number(u.propertyLimit ?? 100);
+      if (adminState.token && /^[a-f\d]{24}$/i.test(userId)) {
+        try {
+          await apiFetch(`/admin/users/${userId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ canCreateProperties: nextAccess, propertyLimit: nextLimit })
+          });
+          await syncAdminFromMongoDB();
+          showToast(`Property creation ${nextAccess ? 'granted' : 'revoked'} for ${u.name}`, 'info');
+          return;
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+      u.canCreateProperties = nextAccess;
+      u.propertyLimit = nextLimit;
+      logActivity('Security', `${nextAccess ? 'Granted' : 'Revoked'} property creation access for ${u.email}`);
+      saveAdminState();
+      refreshAll();
+      showToast(`Property creation ${nextAccess ? 'granted' : 'revoked'} for ${u.name}`, 'info');
+    }
+
+    function openResetPwdModal(userId) {
+      const u = adminState.users.find(x => x.id === userId);
+      if (!u) return;
+      document.getElementById('resetPwdUserId').value = u.id;
+      document.getElementById('resetPwdUserLabel').textContent = `${u.name} (${u.email})`;
+      document.getElementById('resetPwdCurrentMasked').textContent = u.password
+        ? `Current Password: ${u.password}`
+        : 'Current Password: Not set';
+      const inp = document.getElementById('resetNewPwdInput');
+      inp.value = '';
+      inp.type = 'password';
+      document.getElementById('btnToggleResetPwd').textContent = 'Show';
+      const m = document.getElementById('resetPwdModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetPwdModal() {
+      const m = document.getElementById('resetPwdModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function handleResetPwdSubmit(e) {
+      e.preventDefault();
+      const userId = document.getElementById('resetPwdUserId').value;
+      const newPwd = document.getElementById('resetNewPwdInput').value.trim();
+      const u = adminState.users.find(x => x.id === userId);
+      if (!u || newPwd.length < 6) {
+        showToast('Password must be at least 6 characters.', 'error');
+        return;
+      }
+
+      if (adminState.token && /^[a-f\d]{24}$/i.test(userId)) {
+        try {
+          await apiFetch(`/admin/users/${userId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ newPassword: newPwd })
+          });
+          closeResetPwdModal();
+          await syncAdminFromMongoDB();
+          showToast(`Password updated in MongoDB for ${u.name}!`, 'success');
+          return;
+        } catch (err) {
+          showToast(err.message || 'Failed to reset password.', 'error');
+          return;
+        }
+      }
+
+      u.password = newPwd;
+      if (adminState.adminUser.email.toLowerCase() === u.email.toLowerCase()) {
+        adminState.adminUser.password = newPwd;
+      }
+      logActivity('Security', `Reset account password for ${u.name} (${u.email})`);
+      saveAdminState();
+      closeResetPwdModal();
+      refreshAll();
+      showToast(`Password updated for ${u.name}!`, 'success');
+    }
+
+    async function changeUserRole(id, newRole) {
+      const u = adminState.users.find(x => x.id === id);
+      if (!u) return;
+      if (adminState.token && /^[a-f\d]{24}$/i.test(id)) {
+        try {
+          await apiFetch(`/admin/users/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ role: newRole })
+          });
+          await syncAdminFromMongoDB();
+          showToast(`${u.name} role updated to ${newRole} in MongoDB`, 'info');
+          return;
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+      u.role = newRole;
+      logActivity('Security', `Changed role of ${u.name} to ${newRole}`);
+      saveAdminState();
+      refreshAll();
+      showToast(`${u.name} role updated to ${newRole}`, 'info');
+    }
+
+    async function toggleUserSuspend(id) {
+      const u = adminState.users.find(x => x.id === id);
+      if (!u) return;
+      const nextStatus = u.status === 'Suspended' ? 'Active' : 'Suspended';
+      if (adminState.token && /^[a-f\d]{24}$/i.test(id)) {
+        try {
+          await apiFetch(`/admin/users/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: nextStatus })
+          });
+          await syncAdminFromMongoDB();
+          showToast(`${u.name} is now ${nextStatus} in MongoDB`, 'info');
+          return;
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+      u.status = nextStatus;
+      logActivity('Security', `${u.status === 'Suspended' ? 'Suspended' : 'Activated'} user ${u.email}`);
+      saveAdminState();
+      refreshAll();
+      showToast(`${u.name} is now ${u.status}`, 'info');
+    }
+
+    async function deleteUser(id) {
+      const u = adminState.users.find(x => x.id === id);
+      if (adminState.token && /^[a-f\d]{24}$/i.test(id)) {
+        try {
+          await apiFetch(`/admin/users/${id}`, { method: 'DELETE' });
+          await syncAdminFromMongoDB();
+          showToast('User deleted from MongoDB.', 'info');
+          return;
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+      adminState.users = adminState.users.filter(x => x.id !== id);
+      if (u) logActivity('Users', `Removed user ${u.email}`);
+      saveAdminState();
+      refreshAll();
+      showToast('User removed.', 'info');
+    }
+
+    // -------------------- RENDER PAYMENTS --------------------
+    function renderPaymentsTable() {
+      const q = (document.getElementById('paymentSearchInput')?.value || '').toLowerCase();
+      const statF = document.getElementById('paymentStatusFilter')?.value || 'ALL';
+      const list = adminState.payments.filter(p => {
+        const mQ = !q || p.invoiceId.toLowerCase().includes(q) || p.userName.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        const mS = statF === 'ALL' || p.status === statF;
+        return mQ && mS;
+      });
+
+      document.getElementById('paymentsTableBody').innerHTML = list.map(p => {
+        const badge = p.status === 'Paid'
+          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+          : (p.status === 'Pending' ? 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300');
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4 font-bold text-xs">${p.invoiceId}</td>
+            <td class="py-3.5 px-4">
+              <p class="font-semibold text-xs text-slate-900 dark:text-white">${p.userName}</p>
+              <p class="text-[11px] text-slate-400">${p.userEmail}</p>
+            </td>
+            <td class="py-3.5 px-4 text-xs">${p.desc}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-500">${p.method}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-500">${p.date}</td>
+            <td class="py-3.5 px-4">
+              <select onchange="updatePaymentStatus('${p.id}', this.value)" class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">
+                ${['Paid', 'Pending', 'Failed', 'Refunded'].map(st => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3.5 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">${formatINR(p.amount)}</td>
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="deletePayment('${p.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer">${getIcon('trash', 'w-3.5 h-3.5')}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openPaymentModal() {
+      const sel = document.getElementById('payUserSelect');
+      sel.innerHTML = adminState.users.map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join('');
+      document.getElementById('paymentForm').reset();
+      document.getElementById('payDateInput').value = TODAY_STR;
+      const m = document.getElementById('paymentModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePaymentModal() {
+      const m = document.getElementById('paymentModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function handlePaymentSubmit(e) {
+      e.preventDefault();
+      const uid = document.getElementById('payUserSelect').value;
+      const u = adminState.users.find(x => x.id === uid) || adminState.users[0] || { id: null, name: 'Customer', email: 'billing@nexusflow.io' };
+      const amount = parseFloat(document.getElementById('payAmountInput').value) || 0;
+      const status = document.getElementById('payStatusInput').value;
+      const method = document.getElementById('payMethodInput').value;
+      const date = document.getElementById('payDateInput').value;
+      const desc = document.getElementById('payDescInput').value.trim();
+
+      if (adminState.token) {
+        try {
+          await apiFetch('/admin/payments', {
+            method: 'POST',
+            body: JSON.stringify({
+              userId: /^[a-f\d]{24}$/i.test(u.id) ? u.id : null,
+              userName: u.name,
+              userEmail: u.email,
+              amount,
+              status,
+              method,
+              date,
+              description: desc
+            })
+          });
+          closePaymentModal();
+          await syncAdminFromMongoDB();
+          showToast('Payment saved to MongoDB!', 'success');
+          return;
+        } catch (err) {
+          showToast(err.message || 'Failed to record payment.', 'error');
+          return;
+        }
+      }
+
+      const invoiceId = 'INV-' + (2045 + adminState.payments.length);
+      adminState.payments.unshift({
+        id: 'p_' + Date.now(),
+        invoiceId, userId: u.id, userName: u.name, userEmail: u.email,
+        amount, status, method, date, desc
+      });
+      logActivity('Billing', `Recorded ${invoiceId} (${formatINR(amount)} • ${status}) for ${u.name}`);
+      saveAdminState();
+      closePaymentModal();
+      refreshAll();
+      showToast(`Recorded ${invoiceId}`, 'success');
+    }
+
+    async function updatePaymentStatus(id, st) {
+      if (adminState.token && /^[a-f\d]{24}$/i.test(id)) {
+        try {
+          await apiFetch(`/admin/payments/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: st })
+          });
+          await syncAdminFromMongoDB();
+          showToast(`Payment status updated to ${st} in MongoDB`, 'info');
+          return;
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+      const p = adminState.payments.find(x => x.id === id);
+      if (p) {
+        p.status = st;
+        logActivity('Billing', `Updated ${p.invoiceId} status to ${st}`);
+        saveAdminState();
+        refreshAll();
+      }
+    }
+
+    async function deletePayment(id) {
+      if (adminState.token && /^[a-f\d]{24}$/i.test(id)) {
+        try {
+          await apiFetch(`/admin/payments/${id}`, { method: 'DELETE' });
+          await syncAdminFromMongoDB();
+          showToast('Payment deleted from MongoDB.', 'info');
+          return;
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+      adminState.payments = adminState.payments.filter(x => x.id !== id);
+      saveAdminState();
+      refreshAll();
+      showToast('Payment deleted.', 'info');
+    }
+
+    // -------------------- RENDER ACTIVITY LOGS --------------------
+    function renderActivityLogs() {
+      const q = (document.getElementById('activitySearchInput')?.value || '').toLowerCase();
+      const cat = document.getElementById('activityCategoryFilter')?.value || 'ALL';
+      const list = adminState.activities.filter(a => {
+        const mQ = !q || a.action.toLowerCase().includes(q) || a.actor.toLowerCase().includes(q);
+        const mC = cat === 'ALL' || a.category === cat;
+        return mQ && mC;
+      });
+
+      document.getElementById('activityFeedContainer').innerHTML = list.length === 0
+        ? `<div class="p-10 text-center text-xs text-slate-400">No activity logs matching filter.</div>`
+        : list.map(a => `
+          <div class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 shrink-0">${a.category}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${a.action}</p>
+                <p class="text-[11px] text-slate-400 truncate">Actor: ${a.actor}</p>
+              </div>
+            </div>
+            <span class="text-[11px] text-slate-400 whitespace-nowrap shrink-0">${a.time}</span>
+          </div>
+        `).join('');
+    }
+
+    function clearActivityLogs() {
+      adminState.activities = [];
+      saveAdminState();
+      renderActivityLogs();
+      showToast('Audit trail cleared.', 'info');
+    }
+
+    // -------------------- RENDER RBAC MATRIX --------------------
+    function renderRBACMatrix() {
+      const roles = ['Super Admin', 'Admin', 'Manager', 'Member', 'Viewer'];
+      document.getElementById('rbacMatrixBody').innerHTML = Object.entries(adminState.permissions).map(([cap, map]) => `
+        <tr>
+          <td class="py-3.5 px-4 font-semibold text-slate-800 dark:text-slate-100">${cap}</td>
+          ${roles.map(r => `
+            <td class="py-3.5 px-4 text-center">
+              <input type="checkbox" ${map[r] ? 'checked' : ''} ${r === 'Super Admin' ? 'disabled' : ''} onchange="adminState.permissions['${cap}']['${r}'] = this.checked" class="w-4 h-4 accent-teal-600 cursor-pointer" />
+            </td>
+          `).join('')}
+        </tr>
+      `).join('');
+    }
+
+    function savePermissionsMatrix() {
+      logActivity('Security', 'Updated Role-Based Access Control (RBAC) permission matrix');
+      saveAdminState();
+      showToast('Permissions matrix saved!', 'success');
+    }
+
+    // -------------------- RENDER SUPPORT TICKETS --------------------
+    function renderTickets() {
+      document.getElementById('ticketsGrid').innerHTML = adminState.tickets.map(tk => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-teal-600">${tk.code}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tk.status === 'Resolved' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${tk.status}</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">${tk.subject}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${tk.notes || ''}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <span class="text-slate-400">From: <strong class="text-slate-700 dark:text-slate-200">${tk.user}</strong></span>
+            ${tk.status !== 'Resolved'
+              ? `<button onclick="resolveTicket('${tk.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer">Mark Resolved</button>`
+              : `<span class="text-emerald-600 font-semibold text-[11px]">Closed</span>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openTicketModal() {
+      document.getElementById('ticketUserSelect').innerHTML = adminState.users.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
+      document.getElementById('ticketForm').reset();
+      const m = document.getElementById('ticketModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeTicketModal() {
+      const m = document.getElementById('ticketModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handleTicketSubmit(e) {
+      e.preventDefault();
+      const subject = document.getElementById('ticketSubjectInput').value.trim();
+      const user = document.getElementById('ticketUserSelect').value;
+      const priority = document.getElementById('ticketPriorityInput').value;
+      const notes = document.getElementById('ticketNotesInput').value.trim();
+      const code = 'SUP-' + (101 + adminState.tickets.length);
+
+      adminState.tickets.unshift({ id: 'tk_' + Date.now(), code, subject, user, priority, status: 'Open', notes });
+      logActivity('Support', `Opened support ticket ${code}: ${subject}`);
+      saveAdminState();
+      closeTicketModal();
+      refreshAll();
+      showToast(`Ticket ${code} created!`, 'success');
+    }
+
+    function resolveTicket(id) {
+      const tk = adminState.tickets.find(x => x.id === id);
+      if (tk) {
+        tk.status = 'Resolved';
+        logActivity('Support', `Resolved support ticket ${tk.code}`);
+        saveAdminState();
+        refreshAll();
+        showToast(`${tk.code} marked resolved!`, 'success');
+      }
+    }
+
+    // -------------------- SYSTEM SETTINGS --------------------
+    function renderSystemSettings() {
+      const el2FA = document.getElementById('cfg2FA');
+      const elAuto = document.getElementById('cfgAutoSuspend');
+      const elMaint = document.getElementById('cfgMaintenance');
+      if (el2FA) el2FA.checked = Boolean(adminState.sysConfig.enforce2FA);
+      if (elAuto) elAuto.checked = Boolean(adminState.sysConfig.autoSuspendBilling);
+      if (elMaint) elMaint.checked = Boolean(adminState.sysConfig.maintenanceMode);
+
+      const matrixBody = document.getElementById('planQuotasMatrixBody');
+      if (matrixBody && adminState.planQuotas) {
+        const numericRows = [
+          { key: 'maxProperties', label: 'Max Custom Properties (Total)' },
+          { key: 'maxRecords', label: 'Max CRM Records (Contacts, Deals, Companies, Orders)' },
+          { key: 'maxCustomObjects', label: 'Max Custom Objects' },
+          { key: 'maxSpaces', label: 'Max Client Project Spaces' },
+          { key: 'maxWorkflows', label: 'Max Automation Workflows' },
+          { key: 'maxFormsAndBots', label: 'Max Marketing Forms & Chatbots' }
+        ];
+        const boolRows = [
+          { key: 'canCreateProperties', label: 'Allow Creating Custom Properties' },
+          { key: 'canCreateCustomObjects', label: 'Allow Creating Custom Objects' },
+          { key: 'canUsePrivateApps', label: 'Allow Private Apps & External REST API' }
+        ];
+        const plans = ['Starter', 'Pro', 'Enterprise'];
+
+        matrixBody.innerHTML = [
+          ...numericRows.map(r => `
+            <tr>
+              <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${r.label}</td>
+              ${plans.map(pl => `
+                <td class="py-2.5 px-4 text-center">
+                  <input type="number" min="0" value="${adminState.planQuotas[pl]?.[r.key] ?? 0}" onchange="adminState.planQuotas['${pl}']['${r.key}'] = Math.max(0, Number(this.value || 0))" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-bold" />
+                </td>
+              `).join('')}
+            </tr>
+          `),
+          ...boolRows.map(r => `
+            <tr>
+              <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${r.label}</td>
+              ${plans.map(pl => `
+                <td class="py-3 px-4 text-center">
+                  <input type="checkbox" ${adminState.planQuotas[pl]?.[r.key] !== false ? 'checked' : ''} onchange="adminState.planQuotas['${pl}']['${r.key}'] = this.checked" class="w-4 h-4 accent-teal-600 cursor-pointer" />
+                </td>
+              `).join('')}
+            </tr>
+          `)
+        ].join('');
+      }
+
+      const listEl = document.getElementById('propertyAccessControlList');
+      if (listEl) {
+        listEl.innerHTML = adminState.users.map(u => {
+          const canProps = u.canCreateProperties !== false;
+          const tier = adminState.planQuotas?.[u.plan] || {};
+          const limit = Number(u.propertyLimit ?? tier.maxProperties ?? (u.plan === 'Starter' ? 10 : 100));
+          return `
+            <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-slate-900 dark:text-white">${u.name} <span class="font-normal text-slate-400">(${u.email})</span></p>
+                <p class="text-[11px] text-slate-500">Plan: <strong>${u.plan}${u.plan === 'Starter' ? ' (Free)' : ''}</strong> • Properties Limit: <strong>${limit}</strong> • Records Limit: <strong>${tier.maxRecords ?? 100}</strong> • Custom Objects: <strong>${tier.maxCustomObjects ?? 1}</strong></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${canProps ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300'}">${canProps ? 'Access Granted' : 'Access Blocked'}</span>
+                <button type="button" onclick="toggleUserPropertyAccess('${u.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 dark:bg-slate-800 text-xs font-semibold cursor-pointer">${canProps ? 'Revoke Access' : 'Grant Access'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function savePlanQuotasAndSync() {
+      // Update users whose propertyLimit matches previous plan defaults
+      adminState.users.forEach(u => {
+        const tier = adminState.planQuotas?.[u.plan];
+        if (tier) {
+          u.propertyLimit = Number(tier.maxProperties);
+          u.canCreateProperties = Boolean(tier.canCreateProperties);
+        }
+      });
+      logActivity('Security', 'Updated Starter / Pro / Enterprise plan quotas & feature permissions');
+      saveAdminState();
+      refreshAll();
+      if (adminState.token) {
+        try {
+          await apiFetch('/admin/plan-quotas', {
+            method: 'PUT',
+            body: JSON.stringify({ planQuotas: adminState.planQuotas })
+          });
+        } catch (e) {}
+      }
+      showToast('Plan quotas & feature permissions saved!', 'success');
+    }
+
+    function toggleSysConfig(key, val) {
+      adminState.sysConfig[key] = val;
+      logActivity('Security', `Changed system setting "${key}" to ${val}`);
+      saveAdminState();
+      showToast('System setting updated.', 'info');
+    }
+
+    function sendAdminBroadcast() {
+      const msg = document.getElementById('broadcastInput').value.trim();
+      if (!msg) return;
+      logActivity('Security', `Published platform broadcast: "${msg}"`);
+      document.getElementById('broadcastInput').value = '';
+      saveAdminState();
+      showToast('Broadcast published to all active users!', 'success');
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-slate-900 dark:bg-teal-950 text-white border-teal-500',
+        info: 'bg-slate-900 text-white border-slate-700',
+        error: 'bg-rose-950 text-rose-100 border-rose-500'
+      };
+      const t = document.createElement('div');
+      t.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium ${colors[type] || colors.info}`;
+      t.innerHTML = `${getIcon('check-circle', 'w-4 h-4 text-teal-400')}<span>${msg}</span>`;
+      container.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function refreshAll() {
+      document.getElementById('navUsersBadge').textContent = adminState.users.length;
+      document.getElementById('navPendingBadge').textContent = adminState.payments.filter(p => p.status === 'Pending').length;
+      document.getElementById('navTicketsBadge').textContent = adminState.tickets.filter(t => t.status !== 'Resolved').length;
+      renderOverview();
+      renderUsersTable();
+      renderPaymentsTable();
+      renderActivityLogs();
+      renderRBACMatrix();
+      renderTickets();
+      renderSystemSettings();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      hydrateStaticIcons();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('currentDateLabel').textContent = new Date().toLocaleDateString('en-US', options);
+      loadAdminState();
+      if (adminState.apiBase && document.getElementById('adminApiUrlInput')) {
+        document.getElementById('adminApiUrlInput').value = adminState.apiBase;
+      }
+      if (adminState.adminUser) {
+        document.getElementById('headerAdminName').textContent = adminState.adminUser.name;
+        document.getElementById('headerAdminAvatar').textContent = getInitials(adminState.adminUser.name);
+        document.getElementById('menuAdminName').textContent = adminState.adminUser.name;
+        document.getElementById('menuAdminEmail').textContent = adminState.adminUser.email;
+        document.getElementById('adminLockEmail').value = adminState.adminUser.email;
+      }
+      updateLockUI();
+      refreshAll();
+      switchAdminView('overview');
+      if (adminState.token) {
+        await syncAdminFromMongoDB();
+      }
+    });
+  </script>
+</body>
+</html>

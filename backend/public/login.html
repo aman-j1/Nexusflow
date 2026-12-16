@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusFlow — Member Sign In</title>
+  <!-- Alexandria Google Font -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap');
+  </style>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Alexandria', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      font-family: 'Alexandria', system-ui, -apple-system, sans-serif !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 flex items-center justify-center p-4 transition-colors duration-200 antialiased selection:bg-teal-500 selection:text-white">
+
+  <div class="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+
+    <!-- Left Showcase Panel -->
+    <div class="hidden md:flex flex-col justify-between p-8 sm:p-10 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 flex items-center justify-center text-white shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight leading-none">NexusFlow</h1>
+          <span class="text-xs text-teal-300 font-medium">Jira Spaces & Time Workspace</span>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300 bg-teal-500/10 border border-teal-400/20 px-3 py-1 rounded-full">
+          Member Workspace Access
+        </span>
+        <h2 class="text-2xl font-bold leading-snug">
+          Organize your Jira Spaces, schedule tasks, and log daily hours.
+        </h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Sign in with your assigned Member credentials. Upon verification, you will be redirected directly to your workspace dashboard.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-white/10">
+        <span>Role-Verified Authentication</span>
+        <span id="connectionStatusText" class="text-teal-300 font-semibold">MongoDB API Ready</span>
+      </div>
+    </div>
+
+    <!-- Right Sign In Form -->
+    <div class="p-6 sm:p-10 flex flex-col justify-center space-y-6">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="md:hidden w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white mb-3 shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Member Login</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Sign in to access your NexusFlow dashboard.</p>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button type="button" onclick="togglePageTheme()" title="Toggle Theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+          <svg id="themeSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Inline Alert Box (Shows "Doesn't exist" or login errors) -->
+      <div id="loginErrorBox" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2.5">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0 text-rose-500">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <path d="M12 9v4"/>
+          <path d="M12 17h.01"/>
+        </svg>
+        <span id="loginErrorMessage">Account doesn't exist.</span>
+      </div>
+
+      <!-- Login Form -->
+      <form id="memberLoginForm" onsubmit="handleMemberLogin(event)" class="space-y-4">
+        <div>
+          <label for="emailInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Email Address *</label>
+          <input
+            type="email"
+            id="emailInput"
+            required
+            autocomplete="email"
+            placeholder="member@nexusflow.io"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="passwordInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Password *</label>
+            <button
+              type="button"
+              id="togglePwdBtn"
+              onclick="togglePasswordVisibility()"
+              class="text-[11px] font-semibold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
+            >
+              Show
+            </button>
+          </div>
+          <input
+            type="password"
+            id="passwordInput"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
+        </div>
+
+        <div>
+          <label for="apiBaseInput" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Backend API Base URL</label>
+          <input
+            type="text"
+            id="apiBaseInput"
+            value="http://localhost:5001/api"
+            class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
+        </div>
+
+        <button
+          type="submit"
+          id="submitLoginBtn"
+          class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-md shadow-teal-600/20 transition cursor-pointer"
+        >
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WORKSPACE_STORAGE_KEY = 'nexusflow_jira_spaces_v2';
+
+    function togglePageTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      const svg = document.getElementById('themeSvg');
+      if (isDark) {
+        svg.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+      } else {
+        svg.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('passwordInput');
+      const btn = document.getElementById('togglePwdBtn');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function showErrorAlert(message) {
+      const box = document.getElementById('loginErrorBox');
+      const msgEl = document.getElementById('loginErrorMessage');
+      msgEl.textContent = message;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+    }
+
+    function hideErrorAlert() {
+      const box = document.getElementById('loginErrorBox');
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+    }
+
+    async function handleMemberLogin(event) {
+      event.preventDefault();
+      hideErrorAlert();
+
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const apiBase = document.getElementById('apiBaseInput').value.trim().replace(/\/+$/, '') || 'http://localhost:5001/api';
+      const btn = document.getElementById('submitLoginBtn');
+
+      if (!email || !password) {
+        showErrorAlert('Please enter your email and password.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      try {
+        const response = await fetch(`${apiBase}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          // If backend returns 401 (user not found or invalid credentials), show "Account doesn't exist"
+          if (response.status === 401 || response.status === 404) {
+            showErrorAlert("Account doesn't exist.");
+          } else {
+            showErrorAlert(data.error || "Account doesn't exist.");
+          }
+          return;
+        }
+
+        // Strict Role Check: Only allow users whose role is 'Member'
+        const userRole = (data.user?.role || '').trim().toLowerCase();
+        if (userRole !== 'member') {
+          showErrorAlert("Account doesn't exist.");
+          return;
+        }
+
+        // Save authenticated Member session into localStorage so index.html loads automatically
+        let existingState = {};
+        try {
+          const raw = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+          if (raw) existingState = JSON.parse(raw);
+        } catch (e) {}
+
+        const updatedState = {
+          spaces: [],
+          tasks: [],
+          timeLogs: [],
+          taskViewMode: 'board',
+          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+          ...existingState,
+          auth: {
+            loggedIn: true,
+            token: data.token,
+            apiBase,
+            user: {
+              id: data.user.id || data.user._id || '',
+              name: data.user.name,
+              username: data.user.username || data.user.email.split('@')[0],
+              email: data.user.email,
+              role: data.user.role,
+              dept: data.user.dept || 'Operations',
+              avatarColor: data.user.avatarColor || '#0d9488',
+              avatarUrl: data.user.avatarUrl || ''
+            }
+          }
+        };
+
+        localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(updatedState));
+
+        // Redirect directly to index.html
+        window.location.href = 'index.html';
+      } catch (err) {
+        showErrorAlert('Unable to connect to server. Please check that the backend is running.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    // Auto-detect API URL if served from the Express server
+    window.addEventListener('DOMContentLoaded', () => {
+      const origin = window.location.origin;
+      if (origin && origin.startsWith('http') && !origin.includes('localhost:3000')) {
+        document.getElementById('apiBaseInput').value = `${origin}/api`;
+      }
+    });
+  </script>
+</body>
+</html>

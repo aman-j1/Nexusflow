@@ -1,0 +1,655 @@
+{
+"openapi": "3.0.3",
+"info": {
+"title": "NexusFlow Enterprise CRM API",
+"version": "3.0.0",
+"description": "Complete REST API documentation for NexusFlow CRM — covering Member Authentication, Workspace Sync, Scoped Private App v3 Objects (Contacts, Deals, Companies, Orders, Spaces, Tasks, Custom Objects), Public Forms, Team Live Chat, and Website Chatbot Inbox."
+},
+"servers": [
+{
+"url": "http://localhost:5000/api",
+"description": "Default Local Node/Express Server"
+},
+{
+"url": "http://localhost:5001/api",
+"description": "Alternate Local Port"
+}
+],
+"tags": [
+{ "name": "Health", "description": "Server health checks" },
+{ "name": "Auth & Profile", "description": "Member login and profile management" },
+{ "name": "Workspace", "description": "Full CRM workspace state sync" },
+{ "name": "Private App API (v3 Objects)", "description": "Scoped Bearer token endpoints for external integrations" },
+{ "name": "Marketing Forms", "description": "Public website form schema and lead capture" },
+{ "name": "Team Live Chat", "description": "Internal member directory, chat requests, and team/DM messaging" },
+{ "name": "Chatbot Widget & Inbox", "description": "Public bottom-right website chatbot widget & CRM Inbox replies" }
+],
+"components": {
+"securitySchemes": {
+"MemberJWT": {
+"type": "http",
+"scheme": "bearer",
+"bearerFormat": "JWT",
+"description": "Member session JWT obtained from POST /api/auth/login"
+},
+"PrivateAppToken": {
+"type": "http",
+"scheme": "bearer",
+"bearerFormat": "pat-nf-...",
+"description": "Scoped Private App Access Token created in CRM Settings -> Integrations -> Private Apps"
+}
+},
+"schemas": {
+"ContactInput": {
+"type": "object",
+"required": ["name"],
+"properties": {
+"name": { "type": "string", "example": "Aarav Sharma" },
+"email": { "type": "string", "format": "email", "example": "aarav@acme.in" },
+"phone": { "type": "string", "example": "+91 98111 22334" },
+"company": { "type": "string", "example": "Acme Corp" },
+"title": { "type": "string", "example": "VP Engineering" },
+"customProperties": { "type": "object", "example": { "budget_tier": "Enterprise" } }
+}
+},
+"DealInput": {
+"type": "object",
+"required": ["title"],
+"properties": {
+"title": { "type": "string", "example": "Annual Enterprise License" },
+"company": { "type": "string", "example": "Acme Corp" },
+"value": { "type": "number", "example": 350000 },
+"stage": { "type": "string", "example": "Proposal Sent" },
+"customProperties": { "type": "object", "example": {} }
+}
+},
+"CompanyInput": {
+"type": "object",
+"required": ["name"],
+"properties": {
+"name": { "type": "string", "example": "Acme Corp" },
+"domain": { "type": "string", "example": "acme.in" },
+"industry": { "type": "string", "example": "SaaS" },
+"lifecycleStage": { "type": "string", "enum": ["Lead", "Prospect", "Customer", "Partner"], "example": "Prospect" },
+"city": { "type": "string", "example": "New Delhi" },
+"country": { "type": "string", "example": "India" },
+"customProperties": { "type": "object", "example": {} }
+}
+},
+"OrderInput": {
+"type": "object",
+"required": ["title"],
+"properties": {
+"title": { "type": "string", "example": "Enterprise Order #205" },
+"stage": { "type": "string", "enum": ["Open", "Processing", "Shipped", "Delivered", "Cancelled"], "example": "Open" },
+"subtotal": { "type": "number", "example": 50000 },
+"totalAmount": { "type": "number", "example": 50000 },
+"customProperties": { "type": "object", "example": {} }
+}
+},
+"SpaceInput": {
+"type": "object",
+"required": ["name"],
+"properties": {
+"name": { "type": "string", "example": "Knowtion Health" },
+"code": { "type": "string", "example": "KH" },
+"desc": { "type": "string", "example": "Client sprint space" },
+"color": { "type": "string", "example": "#0d9488" },
+"icon": { "type": "string", "example": "code" }
+}
+},
+"TaskInput": {
+"type": "object",
+"required": ["title"],
+"properties": {
+"title": { "type": "string", "example": "Configure webhook sync" },
+"spaceId": { "type": "string", "example": "sp_1" },
+"status": { "type": "string", "enum": ["Backlog", "To Do", "In Progress", "In Review", "Done"], "example": "To Do" },
+"priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"], "example": "High" },
+"dueDate": { "type": "string", "format": "date", "example": "2026-12-15" },
+"estHours": { "type": "number", "example": 3 },
+"notes": { "type": "string", "example": "" }
+}
+}
+}
+},
+"paths": {
+"/health": {
+"get": {
+"tags": ["Health"],
+"summary": "Check API server health",
+"responses": {
+"200": { "description": "Server is healthy" }
+}
+}
+},
+"/auth/login": {
+"post": {
+"tags": ["Auth & Profile"],
+"summary": "Sign in as a Workspace Member",
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"required": ["email", "password"],
+"properties": {
+"email": { "type": "string", "example": "member@nexusflow.io" },
+"password": { "type": "string", "example": "secret123" }
+}
+}
+}
+}
+},
+"responses": {
+"200": { "description": "Returns JWT token and Member user object" },
+"401": { "description": "Invalid credentials" }
+}
+}
+},
+"/auth/profile": {
+"patch": {
+"tags": ["Auth & Profile"],
+"summary": "Update authenticated Member profile or password",
+"security": [{ "MemberJWT": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"properties": {
+"name": { "type": "string" },
+"username": { "type": "string" },
+"email": { "type": "string" },
+"dept": { "type": "string" },
+"avatarColor": { "type": "string" },
+"newPassword": { "type": "string" }
+}
+}
+}
+}
+},
+"responses": {
+"200": { "description": "Profile updated" }
+}
+}
+},
+"/workspace": {
+"get": {
+"tags": ["Workspace"],
+"summary": "Fetch full CRM workspace (spaces, deals, contacts, companies, orders, tasks, chatbots, forms)",
+"security": [{ "MemberJWT": [] }],
+"responses": {
+"200": { "description": "Complete workspace state" }
+}
+},
+"put": {
+"tags": ["Workspace"],
+"summary": "Persist workspace updates to MongoDB",
+"security": [{ "MemberJWT": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": { "type": "object" }
+}
+}
+},
+"responses": {
+"200": { "description": "Workspace synced" }
+}
+}
+},
+"/workspace/v3/objects/contacts": {
+"get": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "List all Contacts (Requires scope: crm.objects.contacts.read)",
+"security": [{ "PrivateAppToken": [] }],
+"responses": {
+"200": { "description": "List of Contacts" },
+"403": { "description": "Insufficient Private App scope" }
+}
+},
+"post": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "Create a Contact (Requires scope: crm.objects.contacts.write)",
+"security": [{ "PrivateAppToken": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": { "$ref": "#/components/schemas/ContactInput" }
+}
+}
+},
+"responses": {
+"201": { "description": "Contact created" }
+}
+}
+},
+"/workspace/v3/objects/deals": {
+"get": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "List all Deals (Requires scope: crm.objects.deals.read)",
+"security": [{ "PrivateAppToken": [] }],
+"responses": {
+"200": { "description": "List of Deals" }
+}
+},
+"post": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "Create a Deal (Requires scope: crm.objects.deals.write)",
+"security": [{ "PrivateAppToken": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": { "$ref": "#/components/schemas/DealInput" }
+}
+}
+},
+"responses": {
+"201": { "description": "Deal created" }
+}
+}
+},
+"/workspace/v3/objects/companies": {
+"get": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "List all Companies (Requires scope: crm.objects.companies.read)",
+"security": [{ "PrivateAppToken": [] }],
+"responses": {
+"200": { "description": "List of Companies" }
+}
+},
+"post": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "Create a Company (Requires scope: crm.objects.companies.write)",
+"security": [{ "PrivateAppToken": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": { "$ref": "#/components/schemas/CompanyInput" }
+}
+}
+},
+"responses": {
+"201": { "description": "Company created" }
+}
+}
+},
+"/workspace/v3/objects/orders": {
+"get": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "List all Orders (Requires scope: crm.objects.orders.read)",
+"security": [{ "PrivateAppToken": [] }],
+"responses": {
+"200": { "description": "List of Orders" }
+}
+},
+"post": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "Create an Order (Requires scope: crm.objects.orders.write)",
+"security": [{ "PrivateAppToken": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": { "$ref": "#/components/schemas/OrderInput" }
+}
+}
+},
+"responses": {
+"201": { "description": "Order created" }
+}
+}
+},
+"/workspace/v3/objects/spaces": {
+"get": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "List all Project Spaces (Requires scope: crm.objects.spaces.read)",
+"security": [{ "PrivateAppToken": [] }],
+"responses": {
+"200": { "description": "List of Project Spaces" }
+}
+},
+"post": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "Create a Project Space (Requires scope: crm.objects.spaces.write)",
+"security": [{ "PrivateAppToken": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": { "$ref": "#/components/schemas/SpaceInput" }
+}
+}
+},
+"responses": {
+"201": { "description": "Project Space created" }
+}
+}
+},
+"/workspace/v3/objects/tasks": {
+"get": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "List all Tasks (Requires scope: crm.objects.tasks.read)",
+"security": [{ "PrivateAppToken": [] }],
+"responses": {
+"200": { "description": "List of Tasks" }
+}
+},
+"post": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "Create a Task (Requires scope: crm.objects.tasks.write)",
+"security": [{ "PrivateAppToken": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": { "$ref": "#/components/schemas/TaskInput" }
+}
+}
+},
+"responses": {
+"201": { "description": "Task created" }
+}
+}
+},
+"/workspace/v3/objects/custom/{objectKey}": {
+"get": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "List Custom Object records (Requires scope: crm.objects.custom.read)",
+"security": [{ "PrivateAppToken": [] }],
+"parameters": [
+{
+"name": "objectKey",
+"in": "path",
+"required": true,
+"schema": { "type": "string", "example": "products" }
+}
+],
+"responses": {
+"200": { "description": "List of custom object records" }
+}
+},
+"post": {
+"tags": ["Private App API (v3 Objects)"],
+"summary": "Create a Custom Object record (Requires scope: crm.objects.custom.write)",
+"security": [{ "PrivateAppToken": [] }],
+"parameters": [
+{
+"name": "objectKey",
+"in": "path",
+"required": true,
+"schema": { "type": "string", "example": "products" }
+}
+],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"example": { "name": "Enterprise Plan", "sku": "ENT-01" }
+}
+}
+}
+},
+"responses": {
+"201": { "description": "Custom object record created" }
+}
+}
+},
+"/workspace/forms/public/{formId}": {
+"get": {
+"tags": ["Marketing Forms"],
+"summary": "Fetch public form fields for embedding",
+"parameters": [
+{ "name": "formId", "in": "path", "required": true, "schema": { "type": "string" } }
+],
+"responses": {
+"200": { "description": "Public form metadata & fields" }
+}
+}
+},
+"/workspace/forms/public/{formId}/submit": {
+"post": {
+"tags": ["Marketing Forms"],
+"summary": "Submit a public website form and create/merge Contact in MongoDB",
+"parameters": [
+{ "name": "formId", "in": "path", "required": true, "schema": { "type": "string" } }
+],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"example": { "name": "Neha Kapoor", "email": "neha@client.com", "company": "Client Labs" }
+}
+}
+}
+},
+"responses": {
+"201": { "description": "Form submitted and Contact created" }
+}
+}
+},
+"/workspace/chat/users": {
+"get": {
+"tags": ["Team Live Chat"],
+"summary": "List all Member users and chat request statuses",
+"security": [{ "MemberJWT": [] }],
+"responses": {
+"200": { "description": "Members list with connection relations" }
+}
+}
+},
+"/workspace/chat/requests": {
+"post": {
+"tags": ["Team Live Chat"],
+"summary": "Send a 1-on-1 chat connection request to a Member",
+"security": [{ "MemberJWT": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"required": ["recipientId"],
+"properties": { "recipientId": { "type": "string" } }
+}
+}
+}
+},
+"responses": {
+"201": { "description": "Chat request sent" }
+}
+}
+},
+"/workspace/chat/requests/{requestId}": {
+"patch": {
+"tags": ["Team Live Chat"],
+"summary": "Accept or decline an incoming chat request",
+"security": [{ "MemberJWT": [] }],
+"parameters": [
+{ "name": "requestId", "in": "path", "required": true, "schema": { "type": "string" } }
+],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"properties": { "action": { "type": "string", "enum": ["accept", "decline"] } }
+}
+}
+}
+},
+"responses": {
+"200": { "description": "Request status updated" }
+}
+}
+},
+"/workspace/chat/messages": {
+"get": {
+"tags": ["Team Live Chat"],
+"summary": "Fetch messages for #general-team (peerId=ALL) or a direct message thread",
+"security": [{ "MemberJWT": [] }],
+"parameters": [
+{ "name": "peerId", "in": "query", "schema": { "type": "string", "default": "ALL" } }
+],
+"responses": {
+"200": { "description": "List of team messages" }
+}
+},
+"post": {
+"tags": ["Team Live Chat"],
+"summary": "Send a message to #general-team or an accepted Member",
+"security": [{ "MemberJWT": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"required": ["text"],
+"properties": {
+"recipientId": { "type": "string", "default": "ALL" },
+"recipientName": { "type": "string", "default": "General Team" },
+"text": { "type": "string", "example": "Hey team, quick standup in 5 mins!" }
+}
+}
+}
+}
+},
+"responses": {
+"201": { "description": "Message sent" }
+}
+}
+},
+"/workspace/chat/inbox": {
+"get": {
+"tags": ["Chatbot Widget & Inbox"],
+"summary": "Fetch all visitor & agent messages in Live Chat Inbox",
+"security": [{ "MemberJWT": [] }],
+"responses": {
+"200": { "description": "Inbox messages list" }
+}
+}
+},
+"/workspace/chat/inbox/reply": {
+"post": {
+"tags": ["Chatbot Widget & Inbox"],
+"summary": "Send an agent reply from CRM Inbox to a website chatbot visitor",
+"security": [{ "MemberJWT": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"required": ["visitorId", "text"],
+"properties": {
+"visitorId": { "type": "string" },
+"visitorName": { "type": "string" },
+"widgetId": { "type": "string" },
+"widgetName": { "type": "string" },
+"text": { "type": "string", "example": "Hi! Happy to help—how many seats do you need?" }
+}
+}
+}
+}
+},
+"responses": {
+"201": { "description": "Reply delivered to widget" }
+}
+}
+},
+"/workspace/chat/inbox/end": {
+"post": {
+"tags": ["Chatbot Widget & Inbox"],
+"summary": "End a visitor chat session and notify the website chatbot widget",
+"security": [{ "MemberJWT": [] }],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"required": ["visitorId"],
+"properties": {
+"visitorId": { "type": "string" },
+"visitorName": { "type": "string" },
+"widgetId": { "type": "string" },
+"widgetName": { "type": "string" }
+}
+}
+}
+}
+},
+"responses": {
+"200": { "description": "Chat marked as ended" }
+}
+}
+},
+"/workspace/chat/widget/{widgetId}/config": {
+"get": {
+"tags": ["Chatbot Widget & Inbox"],
+"summary": "Public chatbot widget configuration",
+"parameters": [
+{ "name": "widgetId", "in": "path", "required": true, "schema": { "type": "string" } }
+],
+"responses": {
+"200": { "description": "Widget theme, greeting, and auto-reply" }
+}
+}
+},
+"/workspace/chat/widget/{widgetId}/message": {
+"post": {
+"tags": ["Chatbot Widget & Inbox"],
+"summary": "Public website visitor sends a message into CRM Live Chat Inbox",
+"parameters": [
+{ "name": "widgetId", "in": "path", "required": true, "schema": { "type": "string" } }
+],
+"requestBody": {
+"required": true,
+"content": {
+"application/json": {
+"schema": {
+"type": "object",
+"required": ["text"],
+"properties": {
+"visitorId": { "type": "string", "example": "vis_demo_1" },
+"visitorName": { "type": "string", "example": "Website Visitor" },
+"visitorEmail": { "type": "string", "example": "visitor@example.com" },
+"text": { "type": "string", "example": "Hello! Can you share pricing?" }
+}
+}
+}
+}
+},
+"responses": {
+"201": { "description": "Message routed to CRM Inbox" }
+}
+}
+},
+"/workspace/chat/widget/{widgetId}/messages": {
+"get": {
+"tags": ["Chatbot Widget & Inbox"],
+"summary": "Fetch persistent visitor chat history & chatStatus for an embedded chatbot widget",
+"parameters": [
+{ "name": "widgetId", "in": "path", "required": true, "schema": { "type": "string" } },
+{ "name": "visitorId", "in": "query", "required": true, "schema": { "type": "string" } }
+],
+"responses": {
+"200": { "description": "Message thread and active/ended status" }
+}
+}
+}
+}
+}

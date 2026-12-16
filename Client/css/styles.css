@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap');
+
+* {
+      font-family: 'Alexandria', system-ui, -apple-system, sans-serif !important;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(13, 148, 136, 0.7);
+    }
+    .kanban-col {
+      min-height: 440px;
+    }
+    .dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .drag-over {
+      background-color: rgba(20, 184, 166, 0.08) !important;
+      border-color: #14b8a6 !important;
+    }
+    .widget-block-dragging {
+      opacity: 0.4;
+      transform: scale(0.985);
+      border-style: dashed !important;
+      border-color: #0d9488 !important;
+    }
+    .widget-block-drop-target {
+      outline: 2px dashed #14b8a6 !important;
+      outline-offset: 2px;
+      background-color: rgba(20, 184, 166, 0.05) !important;
+    }
+    .drag-grip-badge {
+      cursor: grab;
+      user-select: none;
+    }
+    .drag-grip-badge:active {
+      cursor: grabbing;
+    }
+    /* Collapsible Sidebar Mini-Rail Styles */
+    #sidebar.sidebar-collapsed {
+      width: 5rem;
+    }
+    #sidebar.sidebar-collapsed .sidebar-hide-when-mini {
+      display: none !important;
+    }
+    #sidebar.sidebar-collapsed .nav-btn,
+    #sidebar.sidebar-collapsed .space-nav-btn {
+      justify-content: center;
+      padding-left: 0.65rem;
+      padding-right: 0.65rem;
+    }
+    #sidebar.sidebar-collapsed #sidebarBrandHeader {
+      height: auto;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.75rem 0.5rem;
+    }
+    #sidebar.sidebar-collapsed #btnDesktopSidebarToggle {
+      width: 2.25rem;
+      height: 1.75rem;
+      justify-content: center;
+      background-color: rgba(148, 163, 184, 0.12);
+    }
+    #sidebar.sidebar-collapsed #sidebarSpacesHeader {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    #sidebar.sidebar-collapsed #sidebarFooterGrid {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }

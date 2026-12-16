@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<!-- NexusFlow Bottom-Right Chatbot: The Techhubbix -->
+<div id="nf-bot-root-bot_1796901993525" style="position:fixed;bottom:20px;right:20px;z-index:99999;font-family:sans-serif;">
+  <div id="nf-bot-panel-bot_1796901993525" style="display:none;width:320px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 16px 40px rgba(15,23,42,0.18);overflow:hidden;margin-bottom:10px;">
+    <div style="background:#ea580c;color:#fff;padding:12px 14px;font-weight:700;font-size:14px;">The Techhubbix</div>
+    <div id="nf-bot-log-bot_1796901993525" style="padding:12px;height:220px;overflow-y:auto;font-size:12px;display:flex;flex-direction:column;gap:8px;"></div>
+    <form id="nf-bot-form-bot_1796901993525" style="display:flex;border-top:1px solid #e2e8f0;padding:8px;gap:6px;">
+      <input id="nf-bot-inp-bot_1796901993525" type="text" required placeholder="Type a message..." style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+      <button id="nf-bot-btn-bot_1796901993525" type="submit" style="background:#ea580c;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer;">Send</button>
+    </form>
+  </div>
+  <button type="button" onclick="const p=document.getElementById('nf-bot-panel-bot_1796901993525');p.style.display=p.style.display==='none'?'block':'none';" style="margin-left:auto;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:9999px;background:#ea580c;color:#fff;border:none;box-shadow:0 10px 25px rgba(0,0,0,0.2);font-size:20px;cursor:pointer;">💬</button>
+</div>
+<script>
+(function(){
+  const vidKey = 'nf_bot_vid_bot_1796901993525';
+  let vid = localStorage.getItem(vidKey);
+  if (!vid) {
+    vid = 'vis_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+    localStorage.setItem(vidKey, vid);
+  }
+  const log = document.getElementById('nf-bot-log-bot_1796901993525');
+  const inp = document.getElementById('nf-bot-inp-bot_1796901993525');
+  const btn = document.getElementById('nf-bot-btn-bot_1796901993525');
+  let isEnded = false;
+
+  function renderThread(msgs, ended) {
+    isEnded = Boolean(ended);
+    let html = '<div style="background:#f1f5f9;color:#0f172a;padding:8px 10px;border-radius:10px;align-self:flex-start;max-width:85%;">' + "Hi there! How can we help you today?" + '</div>';
+    (msgs || []).forEach(function(m) {
+      if (m.direction === 'visitor') {
+        html += '<div style="align-self:flex-end;background:#ea580c;color:#fff;padding:8px 10px;border-radius:10px;max-width:85%;">' + m.text + '</div>';
+      } else if (m.direction === 'system') {
+        html += '<div style="align-self:center;background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:8px;font-size:11px;text-align:center;">' + m.text + '</div>';
+      } else {
+        html += '<div style="align-self:flex-start;background:#e2e8f0;color:#0f172a;padding:8px 10px;border-radius:10px;max-width:85%;"><strong>Support:</strong> ' + m.text + '</div>';
+      }
+    });
+    log.innerHTML = html;
+    log.scrollTop = log.scrollHeight;
+    if (isEnded) {
+      inp.disabled = true;
+      btn.disabled = true;
+      inp.placeholder = 'Chat ended';
+    }
+  }
+
+  async function syncHistory() {
+    try {
+      const res = await fetch('http://localhost:5001/api/workspace/chat/widget/bot_1796901993525/messages?visitorId=' + encodeURIComponent(vid));
+      if (!res.ok) return;
+      const data = await res.json();
+      renderThread(data.messages || [], data.chatStatus === 'ended');
+    } catch (err) {}
+  }
+
+  document.getElementById('nf-bot-form-bot_1796901993525').addEventListener('submit', async function(e){
+    e.preventDefault();
+    if (isEnded) return;
+    const text = inp.value.trim();
+    if(!text) return;
+    inp.value = '';
+    try {
+      await fetch('http://localhost:5001/api/workspace/chat/widget/bot_1796901993525/message', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ visitorId: vid, visitorName: 'Website Visitor', text })
+      });
+      await syncHistory();
+    } catch (err) {
+      log.innerHTML += '<div style="align-self:flex-start;background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:10px;max-width:85%;">Could not reach server.</div>';
+    }
+  });
+
+  syncHistory();
+  setInterval(syncHistory, 3000);
+})();
+</script>
+</body>
+</html>
